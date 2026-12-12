@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "id": "TwoSwitch",
+  "name": "TwoSwitch",
+  "nodes": [
+    {
+      "id": "es1",
+      "kind": "end_system",
+      "label": "E0",
+      "x": 283.96338155301413,
+      "y": 267.2335480148004,
+      "clock": {
+        "oscillator": "constant",
+        "drift_ppm": 0.0,
+        "initial_time_s": 0.0,
+        "tick_length_s": 1e-8,
+        "recording_interval_s": 0.05,
+        "change_interval_s": 0.001,
+        "drift_change_ppm": 10.0,
+        "lower_limit_ppm": -200.0,
+        "upper_limit_ppm": 200.0
+      }
+    },
+    {
+      "id": "es2",
+      "kind": "end_system",
+      "label": "E1",
+      "x": 287.22793800792505,
+      "y": 377.4556162798831,
+      "clock": null
+    },
+    {
+      "id": "es3",
+      "kind": "end_system",
+      "label": "E2",
+      "x": 612.2608376243406,
+      "y": 489.63857807194205,
+      "clock": null
+    },
+    {
+      "id": "es4",
+      "kind": "end_system",
+      "label": "E3",
+      "x": 767.1733260738873,
+      "y": 268.71418173882836,
+      "clock": null
+    },
+    {
+      "id": "es5",
+      "kind": "end_system",
+      "label": "E4",
+      "x": 771.8237002845437,
+      "y": 366.12167180182024,
+      "clock": null
+    },
+    {
+      "id": "sw1",
+      "kind": "switch",
+      "label": "S1",
+      "x": 464.64217136430267,
+      "y": 335.9912053487176,
+      "clock": {
+        "oscillator": "constant",
+        "drift_ppm": 0.0,
+        "initial_time_s": 0.0,
+        "tick_length_s": 1e-8,
+        "recording_interval_s": 0.05,
+        "change_interval_s": 0.001,
+        "drift_change_ppm": 10.0,
+        "lower_limit_ppm": -200.0,
+        "upper_limit_ppm": 200.0
+      }
+    },
+    {
+      "id": "sw2",
+      "kind": "switch",
+      "label": "S2",
+      "x": 614.875070125477,
+      "y": 343.21322709363454,
+      "clock": null
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "node_a_id": "es1",
+      "node_b_id": "sw1",
+      "length_m": 10.0,
+      "datarate_bps": null
+    },
+    {
+      "id": "e2",
+      "node_a_id": "sw1",
+      "node_b_id": "sw2",
+      "length_m": 10.0,
+      "datarate_bps": null
+    },
+    {
+      "id": "e3",
+      "node_a_id": "sw2",
+      "node_b_id": "es4",
+      "length_m": 10.0,
+      "datarate_bps": null
+    },
+    {
+      "id": "e4",
+      "node_a_id": "sw2",
+      "node_b_id": "es5",
+      "length_m": 10.0,
+      "datarate_bps": null
+    },
+    {
+      "id": "e5",
+      "node_a_id": "es3",
+      "node_b_id": "sw2",
+      "length_m": 10.0,
+      "datarate_bps": null
+    },
+    {
+      "id": "e6",
+      "node_a_id": "es2",
+      "node_b_id": "sw1",
+      "length_m": 10.0,
+      "datarate_bps": null
+    }
+  ],
+  "virtual_links": [
+    {
+      "id": "vl1",
+      "hex_vl_id": "0x1",
+      "label": "V1",
+      "frame_bytes": 125,
+      "frame_bytes_max": 750,
+      "source_node_id": "es2",
+      "destination_node_ids": [
+        "es5"
+      ],
+      "bag_s": 0.004,
+      "offset_s": 0.0,
+      "arrival_pattern": "periodic",
+      "period_s": null,
+      "arrival_min_s": null,
+      "arrival_max_s": null,
+      "rho_bps": null,
+      "sigma_bits": null,
+      "sigma_margin_factor_override": null,
+      "explicit_path_edge_ids": null,
+      "partition_id": null
+    },
+    {
+      "id": "vl2",
+      "hex_vl_id": "0x2",
+      "label": "V2",
+      "frame_bytes": 250,
+      "frame_bytes_max": 500,
+      "source_node_id": "es1",
+      "destination_node_ids": [
+        "es4"
+      ],
+      "bag_s": 0.002,
+      "offset_s": 0.0,
+      "arrival_pattern": "periodic",
+      "period_s": null,
+      "arrival_min_s": null,
+      "arrival_max_s": null,
+      "rho_bps": null,
+      "sigma_bits": null,
+      "sigma_margin_factor_override": null,
+      "explicit_path_edge_ids": null,
+      "partition_id": null
+    },
+    {
+      "id": "vl3",
+      "hex_vl_id": "0x3",
+      "label": "V3",
+      "frame_bytes": 500,
+      "frame_bytes_max": 1000,
+      "source_node_id": "es1",
+      "destination_node_ids": [
+        "es4"
+      ],
+      "bag_s": 0.016,
+      "offset_s": 0.001,
+      "arrival_pattern": "periodic",
+      "period_s": null,
+      "arrival_min_s": null,
+      "arrival_max_s": null,
+      "rho_bps": null,
+      "sigma_bits": null,
+      "sigma_margin_factor_override": null,
+      "explicit_path_edge_ids": null,
+      "partition_id": null
+    },
+    {
+      "id": "vl4",
+      "hex_vl_id": "0x4",
+      "label": "V4",
+      "frame_bytes": 125,
+      "frame_bytes_max": 750,
+      "source_node_id": "es3",
+      "destination_node_ids": [
+        "es4"
+      ],
+      "bag_s": 0.004,
+      "offset_s": 0.0,
+      "arrival_pattern": "periodic",
+      "period_s": null,
+      "arrival_min_s": null,
+      "arrival_max_s": null,
+      "rho_bps": null,
+      "sigma_bits": null,
+      "sigma_margin_factor_override": null,
+      "explicit_path_edge_ids": null,
+      "partition_id": null
+    }
+  ],
+  "general_settings": {
+    "end_system_clock": {
+      "oscillator": "constant",
+      "drift_ppm": 0.0,
+      "initial_time_s": 0.0,
+      "tick_length_s": 1e-8,
+      "recording_interval_s": 0.05,
+      "change_interval_s": 0.001,
+      "drift_change_ppm": 10.0,
+      "lower_limit_ppm": -200.0,
+      "upper_limit_ppm": 200.0
+    },
+    "switch_clock": {
+      "oscillator": "constant",
+      "drift_ppm": 0.0,
+      "initial_time_s": 0.0,
+      "tick_length_s": 1e-8,
+      "recording_interval_s": 0.05,
+      "change_interval_s": 0.001,
+      "drift_change_ppm": 10.0,
+      "lower_limit_ppm": -200.0,
+      "upper_limit_ppm": 200.0
+    },
+    "sigma_margin_factor": 2.0,
+    "frame_header_length_bytes": 47,
+    "phy_overhead_bits": 160,
+    "switch_fabric_delay_s": 0.000016,
+    "latency_tech_tx_delay_s": 0.0,
+    "latency_tech_rx_delay_s": 0.0,
+    "regulator_max_vlid_queue_size": 1000,
+    "scheduler_service_time_s": 0.0,
+    "skew_max_s": 0.01,
+    "skew_max_test_enabled": false,
+    "redundancy_copy_to_link_a": true,
+    "redundancy_copy_to_link_b": true,
+    "channel_datarate_bps": 100000000.0,
+    "channel_length_m": 10.0,
+    "network_id": 153,
+    "interface_id": 0,
+    "udp_src_port": 4660,
+    "udp_dest_port": 22136,
+    "seq_num_default": 0,
+    "route_table_path_prefix": "",
+    "output_directory": "",
+    "validation_sim_time_limit_s": 1.0
+  },
+  "created_at": "2026-12-12T19:05:22.623990Z",
+  "updated_at": "2026-12-12T21:47:04.485810Z"
+}
