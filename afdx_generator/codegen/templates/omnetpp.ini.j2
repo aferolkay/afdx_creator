@@ -3,7 +3,11 @@
 #
 # Network: {{ project.name }}
 #
-[{{ config_name }}]
+[General]
+simtime-resolution = fs
+**.vector-recording = true
+**.scalar-recording = true
+
 network = {{ network_fqn }}
 
 # =====================================================================
@@ -27,8 +31,27 @@ network = {{ network_fqn }}
 # ---- Per-switch virtual-link routing tables ----
 # Both planes share a table file: the topology, and therefore the port numbering, is identical.
 {% for sw_a, sw_b in switch_pairs %}
-{{ net }}.{{ sw_a.ned_ref }}.{{ profile.submodules.switch_router_config_table }} = "{{ route_table_path(sw_a.node_id) }}"
-{{ net }}.{{ sw_b.ned_ref }}.{{ profile.submodules.switch_router_config_table }} = "{{ route_table_path(sw_b.node_id) }}"
+{{ net }}.{{ sw_a.ned_ref }}.{{ profile.submodules.switch_router_config_table }} = absFilePath({{ route_table_path(sw_a.node_id) | ini_string }})
+{{ net }}.{{ sw_b.ned_ref }}.{{ profile.submodules.switch_router_config_table }} = absFilePath({{ route_table_path(sw_b.node_id) | ini_string }})
+{% endfor %}
+
+# ---- Free-running clocks ----
+# Each device has its own clock. A/B switch pairs share configuration, not a clock.
+# Periodic timeChanged recording is disabled when its interval is 0s.
+{% for device, clock in clocks %}
+{{ net }}.{{ device }}.clock.oscillator.typename = "{{ 'RandomDriftOscillator' if clock.oscillator == 'random' else 'ConstantDriftOscillator' }}"
+{{ net }}.{{ device }}.clock.oscillator.nominalTickLength = {{ fmt_time(clock.tick_length_s) }}
+{{ net }}.{{ device }}.clock.initialClockTime = {{ fmt_time(clock.initial_time_s) }}
+{{ net }}.{{ device }}.clock.emitClockTimeInterval = {{ fmt_time(clock.recording_interval_s) }}
+{% if clock.oscillator == 'constant' %}
+{{ net }}.{{ device }}.clock.oscillator.driftRate = {{ fmt_number(clock.drift_ppm) }}ppm
+{% else %}
+{{ net }}.{{ device }}.clock.oscillator.initialDriftRate = {{ fmt_number(clock.drift_ppm) }}ppm
+{{ net }}.{{ device }}.clock.oscillator.changeInterval = {{ fmt_time(clock.change_interval_s) }}
+{{ net }}.{{ device }}.clock.oscillator.driftRateChange = uniform(-{{ fmt_number(clock.drift_change_ppm) }}ppm, {{ fmt_number(clock.drift_change_ppm) }}ppm)
+{{ net }}.{{ device }}.clock.oscillator.driftRateChangeLowerLimit = {{ fmt_number(clock.lower_limit_ppm) }}ppm
+{{ net }}.{{ device }}.clock.oscillator.driftRateChangeUpperLimit = {{ fmt_number(clock.upper_limit_ppm) }}ppm
+{% endif %}
 {% endfor %}
 
 # =====================================================================
@@ -109,3 +132,6 @@ network = {{ network_fqn }}
 {{ net }}.{{ vl.source_ref }}.{{ profile.submodules.marshall_vector }}[{{ vl.stream_index }}].{{ profile.marshall.rho }} = {{ fmt_rate(vl.rho_bps) }}
 {{ net }}.{{ vl.source_ref }}.{{ profile.submodules.marshall_vector }}[{{ vl.stream_index }}].{{ profile.marshall.sigma }} = {{ fmt_number(vl.sigma_bits) }}
 {% endfor %}
+
+# Named alias for Generate & Validate; plain command-line runs use General.
+[Config {{ config_name }}]

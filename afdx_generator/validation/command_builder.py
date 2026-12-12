@@ -54,7 +54,7 @@ def build_invocation(
     # NED search path. "." is the generated directory itself (we run with cwd set there), which is
     # what lets the route-table files resolve as bare filenames too.
     ned_paths = ["."]
-    for candidate in (config.project_src_dir, config.afdx_src_dir, config.queueinglib_dir,
+    for candidate in (config.project_src_dir, config.afdx_src_dir, config.queueinglib_dir, config.inet_src_dir,
                       *config.extra_ned_paths):
         if candidate and candidate not in ned_paths:
             ned_paths.append(str(Path(candidate).expanduser()))

@@ -10,6 +10,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from .clock import ClockSettings
+
 NodeKind = Literal["end_system", "switch"]
 
 
@@ -21,6 +23,9 @@ class TopologyNode(BaseModel):
     # reopening a project doesn't scramble the layout the user arranged.
     x: float = 0.0
     y: float = 0.0
+    # None inherits the end-system/switch default. For a switch this applies to
+    # both A and B; they remain distinct clock instances with the same settings.
+    clock: ClockSettings | None = None
 
     @field_validator("label")
     @classmethod

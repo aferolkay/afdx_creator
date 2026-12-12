@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 from pathlib import Path as FsPath
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
@@ -64,13 +65,15 @@ def _format_number(value: float) -> str:
 
 
 def _environment() -> Environment:
-    return Environment(
+    env = Environment(
         loader=FileSystemLoader(_TEMPLATE_DIR),
         undefined=StrictUndefined,  # a typo in a template should fail loudly, not render blank
         trim_blocks=True,
         lstrip_blocks=True,
         keep_trailing_newline=True,
     )
+    env.filters["ini_string"] = lambda value: json.dumps(value, ensure_ascii=False)
+    return env
 
 
 def render_all(context: RenderContext, output_dir: FsPath) -> GeneratedFiles:
@@ -99,12 +102,19 @@ def render_all(context: RenderContext, output_dir: FsPath) -> GeneratedFiles:
         wiring=wiring,
         network_name=network_name,
         ned_package=ned_package,
+        s=settings,
+        fmt_rate=_format_rate,
     )
     ned_file = output_dir / f"{network_name}.ned"
     ned_file.write_text(ned_text, encoding="utf-8")
 
     # --- omnetpp.ini ---
     switch_pairs = list(zip(wiring.switches_a, wiring.switches_b))
+    clocks = []
+    for device in (*wiring.end_systems, *wiring.switches_a, *wiring.switches_b):
+        node = project.node_by_id(device.node_id)
+        default = settings.end_system_clock if node.kind == "end_system" else settings.switch_clock
+        clocks.append((device.ned_ref, node.clock or default))
     ini_text = env.get_template("omnetpp.ini.j2").render(
         project=project,
         profile=profile,
@@ -114,6 +124,7 @@ def render_all(context: RenderContext, output_dir: FsPath) -> GeneratedFiles:
         network_fqn=network_name,
         config_name=project.ini_config_name,
         switch_pairs=switch_pairs,
+        clocks=clocks,
         vl_plans=context.vl_plans,
         route_table_path=route_table_path,
         fmt_time=format_time,

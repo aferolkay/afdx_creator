@@ -22,6 +22,15 @@ def output_dir() -> Path:
     return path
 
 
+def generation_directory(project) -> Path:
+    """Resolve the user's exact output folder without changing the process cwd."""
+    selected = project.general_settings.output_directory.strip()
+    if not selected:
+        return (output_dir() / project.output_dir_name).resolve()
+    path = Path(selected).expanduser()
+    return (path if path.is_absolute() else REPO_ROOT / path).resolve()
+
+
 def env_config_file() -> Path:
     """Machine-specific paths. Deliberately outside project files so projects stay portable."""
     override = os.environ.get("AFDX_GENERATOR_ENV_FILE")

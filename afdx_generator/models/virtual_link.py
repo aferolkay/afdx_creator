@@ -109,7 +109,6 @@ class VirtualLink(BaseModel):
     explicit_path_edge_ids: list[str] | None = None
 
     partition_id: int | None = None
-    frame_header_length_override: int | None = Field(default=None, ge=0)
 
     @field_validator("hex_vl_id")
     @classmethod

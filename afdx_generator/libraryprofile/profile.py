@@ -9,7 +9,7 @@ terms of "nodes", "links" and "virtual links".
 Read `README.md` in this directory before editing -- there is an important limit to what this file
 can absorb (renames: yes; structural changes: no).
 
-Verified against the library source at AFDX-master/afdx/src on 2026-08-09.
+NED types verified against this repository's src/ modules on 2026-12-12.
 """
 
 from __future__ import annotations
@@ -22,9 +22,10 @@ class NedTypes:
     """Fully-qualified NED type names, as written in `import` and submodule declarations."""
 
     package: str = "afdx"
-    end_system: str = "afdx.EndSystem"
-    switch: str = "afdx.Switch"
-    cable: str = "afdx.Cable"
+    end_system: str = "afdx.end_system.EndSystem"
+    switch: str = "afdx.switching.Switch"
+    cable: str = "afdx.topology.Cable"
+    statistics: str = "afdx.statistics.NetworkStatistics"
 
 
 @dataclass(frozen=True)

@@ -41,7 +41,7 @@ class Project(BaseModel):
 
     @property
     def ini_config_name(self) -> str:
-        """The [ConfigName] section in the generated ini, passed to the simulator via -c."""
+        """The [Config Name] alias in the generated INI, selected via -c."""
         return self.ned_network_name
 
     def node_by_id(self, node_id: str) -> TopologyNode | None:

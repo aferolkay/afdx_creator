@@ -3,6 +3,13 @@ window.SettingsPanel = (function () {
 
   const SECTIONS = [
     {
+      title: "Generated files",
+      fields: [
+        { key: "output_directory", label: "Output directory", type: "text",
+          sub: "Exact folder on the machine running this tool. Relative paths start in creator_tool; leave blank for output/network-name. Regeneration replaces generated files there." },
+      ],
+    },
+    {
       title: "Traffic policing",
       note: "Controls the token bucket every switch port checks each frame against.",
       callout:
@@ -49,7 +56,7 @@ window.SettingsPanel = (function () {
     {
       title: "Physical layer",
       fields: [
-        { key: "channel_datarate_bps", label: "Link rate", type: "number", scale: 1e6, unit: "Mbps" },
+        { key: "channel_datarate_bps", label: "Link rate", type: "number", scale: 1e-6, unit: "Mbps" },
         { key: "channel_length_m", label: "Cable length", type: "number", unit: "m" },
       ],
     },
@@ -82,6 +89,9 @@ window.SettingsPanel = (function () {
       placeholder: "/path/to/AFDX-master/afdx/src" },
     { key: "queueinglib_dir", label: "Queueing library",
       placeholder: "/path/to/AFDX-master/queueinglib" },
+    { key: "inet_src_dir", label: "INET src (NED files)",
+      placeholder: "/path/to/afdx/third_party/inet/src",
+      sub: "needed by Generate & Validate to find the clock types; not needed to generate files" },
     { key: "project_src_dir", label: "Target project src", placeholder: "/path/to/yourProject/src",
       sub: "optional; only needed if your project defines its own NED types" },
   ];
@@ -104,6 +114,8 @@ window.SettingsPanel = (function () {
         const settings = Store.get().general_settings;
         if (spec.type === "checkbox") {
           settings[key] = input.checked;
+        } else if (spec.type === "text") {
+          settings[key] = input.value.trim();
         } else {
           const value = Number(input.value);
           if (!isFinite(value)) return;
@@ -113,10 +125,17 @@ window.SettingsPanel = (function () {
         if (window.VLTable) VLTable.refresh();  // margin/header changes move the derived columns
       });
     });
+    const clocks = document.createElement("div");
+    container.appendChild(clocks);
+    ClockPanel.render(clocks);
   }
 
   function renderField(field, settings) {
     const raw = settings[field.key];
+    if (field.type === "text") {
+      return `<div class="field"><label>${field.label}<span class="sub">${field.sub || ""}</span></label>
+        <input type="text" data-key="${field.key}" value="${Store.escapeHtml(raw || "")}"></div>`;
+    }
     if (field.type === "checkbox") {
       return `<div class="field">
         <label>${field.label}${field.sub ? `<span class="sub">${field.sub}</span>` : ""}</label>
@@ -142,7 +161,8 @@ window.SettingsPanel = (function () {
       <div class="form-section">
         <h3>Simulator paths</h3>
         <p class="section-note">
-          Needed to run the generated network. These are specific to this machine, so they are
+          Only needed for Generate &amp; Validate, which launches OMNeT++ from this tool.
+          Generating files alone does not need these paths. These are specific to this machine, so they are
           stored outside the project file &mdash; a project stays portable.
         </p>
         ${ENV_FIELDS.map(field => `
@@ -157,13 +177,14 @@ window.SettingsPanel = (function () {
       </div>`;
 
     document.getElementById("btn-save-env").onclick = async () => {
-      const payload = {};
+      // Preserve advanced paths set through the API but not exposed by this form.
+      const payload = { ...config };
       container.querySelectorAll("[data-env]").forEach(input => {
         payload[input.dataset.env] = input.value.trim();
       });
       const state = document.getElementById("env-save-state");
       try {
-        await API.saveEnvironment(payload);
+        config = await API.saveEnvironment(payload);
         state.textContent = "Saved.";
       } catch (err) {
         state.textContent = err.message;

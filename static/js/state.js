@@ -116,11 +116,13 @@ window.Store = (function () {
       snapshot = clone(project);
       setSaveState("saved");
       refreshProblems();
+      return true;
     } catch (err) {
       setSaveState("error");
       // A rejected save usually means a field failed validation -- show it rather than
       // silently losing the edit.
       showProblems([err.message]);
+      return false;
     }
   }
 

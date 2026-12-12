@@ -65,7 +65,7 @@
         source_node_id: "es1", destination_node_ids: ["es2"],
         bag_s: 0.002, offset_s: 0,
         rho_bps: null, sigma_bits: null, explicit_path_edge_ids: null,
-        partition_id: null, frame_header_length_override: null,
+        partition_id: null,
         sigma_margin_factor_override: null,
       }];
       await Store.save();
@@ -159,7 +159,7 @@
       : "Generating..."}</p>`);
 
     try {
-      await Store.save();
+      if (!await Store.save()) throw new Error("Save failed. Correct the settings before generating.");
       const result = withValidation
         ? await API.validate(Store.get().id)
         : await API.generate(Store.get().id);

@@ -58,6 +58,34 @@ def test_constants_are_served_for_the_frontend(client):
     assert data["default_sigma_margin_factor"] == 4.0
 
 
+def test_clocks_round_trip_and_generate_in_selected_directory(client, tmp_path):
+    project_id = _make_project(client)
+    project = client.get(f"/api/projects/{project_id}").json()
+    settings = project["general_settings"]
+    settings["output_directory"] = str(tmp_path / "chosen output")
+    settings["end_system_clock"]["drift_ppm"] = 100
+    nodes = project["nodes"]
+    nodes[-1]["clock"] = {"oscillator": "random", "drift_ppm": -50}
+    response = client.put(f"/api/projects/{project_id}", json={"nodes": nodes, "general_settings": settings})
+    assert response.status_code == 200
+    restored = client.get(f"/api/projects/{project_id}").json()
+    assert restored["general_settings"]["end_system_clock"]["drift_ppm"] == 100
+    assert restored["nodes"][-1]["clock"]["oscillator"] == "random"
+    response = client.post(f"/api/projects/{project_id}/generate")
+    assert response.status_code == 200
+    assert response.json()["directory"] == str(tmp_path / "chosen output")
+    ini = (tmp_path / "chosen output" / "test_net.ini").read_text()
+    assert 'SwitchB[0].clock.oscillator.initialDriftRate = -50ppm' in ini
+
+
+def test_invalid_clock_settings_do_not_replace_saved_project(client):
+    project_id = _make_project(client)
+    response = client.put(f"/api/projects/{project_id}", json={
+        "general_settings": {"end_system_clock": {"oscillator": "random", "change_interval_s": 0}}})
+    assert response.status_code == 422
+    assert client.get(f"/api/projects/{project_id}").json()["general_settings"]["end_system_clock"]["oscillator"] == "constant"
+
+
 def test_project_lifecycle(client):
     created = client.post("/api/projects", json={"name": "my net"}).json()
     project_id = created["id"]

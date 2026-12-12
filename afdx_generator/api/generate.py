@@ -9,7 +9,7 @@ from ..codegen.context import GenerationError, assemble
 from ..codegen.render import render_all
 from ..models.settings import EnvironmentConfig, GeneralSettings
 from ..storage import project_store
-from ..storage.paths import output_dir
+from ..storage.paths import generation_directory
 from ..trafficmath.rho_sigma import suggest
 from ..validation.runner import run_validation
 from .projects import get_project_or_404
@@ -29,6 +29,7 @@ def get_constants():
         "phy_overhead_bits": defaults.phy_overhead_bits,
         "default_sigma_margin_factor": defaults.sigma_margin_factor,
         "default_frame_header_length_bytes": defaults.frame_header_length_bytes,
+        "default_clock": defaults.end_system_clock.model_dump(),
     }
 
 
@@ -72,7 +73,7 @@ def generate(project_id: str):
     except GenerationError as exc:
         raise HTTPException(status_code=400, detail={"problems": exc.problems})
 
-    target = output_dir() / project.output_dir_name
+    target = generation_directory(project)
     result = render_all(context, target)
 
     return {
@@ -118,7 +119,7 @@ def validate(project_id: str):
     except GenerationError as exc:
         raise HTTPException(status_code=400, detail={"problems": exc.problems})
 
-    target = output_dir() / project.output_dir_name
+    target = generation_directory(project)
     generated = render_all(context, target)
 
     result = run_validation(

@@ -15,6 +15,7 @@
 import {{ profile.ned.end_system }};
 import {{ profile.ned.switch }};
 import {{ profile.ned.cable }};
+import {{ profile.ned.statistics }};
 
 network {{ network_name }}
 {
@@ -32,11 +33,13 @@ network {{ network_name }}
         {{ profile.switch_plane_a_vector_name }}[{{ wiring.switches_a | length }}]: {{ profile.ned.switch }};
         {{ profile.switch_plane_b_vector_name }}[{{ wiring.switches_b | length }}]: {{ profile.ned.switch }};
 
+        statistics: {{ profile.ned.statistics }};
+
     connections:
 {% for plane in ["A", "B"] %}
         // ---- Redundancy plane {{ plane }} ----
 {% for conn in wiring.connections if conn.plane == plane %}
-        {{ conn.a.module_ref }}.{{ conn.a.gate }} <--> {{ profile.ned.cable }} <--> {{ conn.b.module_ref }}.{{ conn.b.gate }}; // {{ conn.comment }}
+        {{ conn.a.module_ref }}.{{ conn.a.gate }} <--> {{ profile.ned.cable }} { length = {{ conn.length_m }}m; datarate = {{ fmt_rate(conn.datarate_bps if conn.datarate_bps is not none else s.channel_datarate_bps) }}; } <--> {{ conn.b.module_ref }}.{{ conn.b.gate }}; // {{ conn.comment }}
 {% endfor %}
 {% endfor %}
 }

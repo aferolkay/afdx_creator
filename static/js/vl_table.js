@@ -81,9 +81,7 @@ window.VLTable = (function () {
     const constants = Store.getConstants();
     const settings = project.general_settings;
 
-    const header = row.frame_header_length_override != null
-      ? row.frame_header_length_override
-      : settings.frame_header_length_bytes;
+    const header = settings.frame_header_length_bytes;
     const margin = row.sigma_margin_factor_override || settings.sigma_margin_factor;
     const bagSeconds = Number(row.bag_ms) / 1000;
 
@@ -326,7 +324,6 @@ window.VLTable = (function () {
       gap_text: gapText(vl),
       rho_bps: vl.rho_bps,
       sigma_bits: vl.sigma_bits,
-      frame_header_length_override: vl.frame_header_length_override,
       sigma_margin_factor_override: vl.sigma_margin_factor_override,
     };
   }
@@ -360,7 +357,6 @@ window.VLTable = (function () {
       sigma_bits: null,
       explicit_path_edge_ids: null,
       partition_id: null,
-      frame_header_length_override: null,
       sigma_margin_factor_override: null,
     });
     Store.touch();

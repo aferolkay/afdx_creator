@@ -49,7 +49,6 @@ class VLPlan:
     sigma_bits: float
     lmax_bits: int
     partition_id: int
-    frame_header_bytes: int
     rho_was_auto: bool
     sigma_was_auto: bool
     arrival_pattern: str = "periodic"
@@ -127,11 +126,7 @@ def assemble(project: Project, profile: LibraryProfile = DEFAULT_PROFILE) -> Ren
     warnings: list[str] = []
     vl_plans: list[VLPlan] = []
     for vl in project.virtual_links:
-        header = (
-            vl.frame_header_length_override
-            if vl.frame_header_length_override is not None
-            else settings.frame_header_length_bytes
-        )
+        header = settings.frame_header_length_bytes
         margin = vl.sigma_margin_factor_override or settings.sigma_margin_factor
         # Sized from the LARGEST frame the link can emit. The policer checks each frame as it
         # arrives, so a bucket sized for a typical frame silently discards the big ones.
@@ -249,7 +244,6 @@ def assemble(project: Project, profile: LibraryProfile = DEFAULT_PROFILE) -> Ren
                 sigma_bits=sigma,
                 lmax_bits=auto.lmax_bits,
                 partition_id=vl.partition_id if vl.partition_id is not None else vl.numeric_id,
-                frame_header_bytes=header,
                 rho_was_auto=vl.rho_bps is None,
                 sigma_was_auto=vl.sigma_bits is None,
                 paths=resolved[vl.route_table_key],

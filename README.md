@@ -40,7 +40,45 @@ Opens at <http://127.0.0.1:8000/>. Everything runs locally; nothing is fetched f
    it found.
 
 Generated networks land in `output/<network name>/`: a `.ned`, a `.ini`, and one routing table per
-switch.
+switch. Set **Settings > Generated files > Output directory** to choose an exact destination.
+Absolute paths are accepted; relative paths start at the creator tool's directory. The path is
+on the machine running the tool, not a browser download destination. Generation replaces the
+generated files with the same names there. The generated NED remains in the default package;
+placing it under an existing NED package still requires updating its package declaration and
+the INI's network name.
+
+## Statistics and device clocks
+
+Every generated network includes one top-level `statistics: NetworkStatistics` collector.
+Scalar and vector recording are enabled, so the existing AFDX statistics report can analyze the
+simulation's result directory. The generated INI uses femtosecond simulation resolution for
+clock drift calculations. Run it with either `-c <network name>` or the default `General` config.
+
+**Settings > Free-running clocks** provides separate end-system and switch defaults:
+
+- Constant drift, or a bounded random walk with an update interval, random step and drift limits.
+- Drift in ppm (positive runs faster), initial local time, and nominal tick length.
+- Clock recording interval in ms: zero disables periodic clock samples. This logging interval
+  does not set the oscillator tick length. Samples appear as the device clock's `timeChanged`
+  vector, separate from the network statistics collector.
+
+The defaults preserve nominal clocks: zero drift, zero initial time, 10 ns ticks and periodic
+clock recording disabled. Select a device under **Device overrides** to replace its role default.
+For a logical switch, one override configures both corresponding A and B switches. They keep
+separate clocks; random drift samples are independent, even with matching settings. Initial time
+must be a multiple of the tick length. A source whose absolute release time has already passed
+starts immediately, as specified by the AFDX source module.
+
+The **Environment** panel is only needed by **Generate & Validate**, which launches the compiled
+simulation. Supply the AFDX source, queueing library and **INET src (NED files)** directories so
+OMNeT++ can find the module and clock types. Generating files alone needs no simulator environment.
+Routing tables use `absFilePath(...)` relative to their INI, so changing the simulation's working
+directory does not break their lookup.
+
+Frame header size is configured once for the whole network. The unused per-VL header override
+has been removed; older JSON files containing it still load, and the global header size is used
+consistently in traffic calculations and the generated INI. Stored per-link lengths and rate
+overrides are emitted on both redundant planes; a missing rate inherits the global link rate.
 
 ## What it works out for you
 

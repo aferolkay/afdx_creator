@@ -8,9 +8,14 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
+from .clock import ClockSettings
+
 
 class GeneralSettings(BaseModel):
     """Network-wide defaults, editable in the UI's settings panel."""
+
+    end_system_clock: ClockSettings = Field(default_factory=ClockSettings)
+    switch_clock: ClockSettings = Field(default_factory=ClockSettings)
 
     # --- Token-bucket policing ------------------------------------------------------------
     # WARNING (empirical, not derived): the textbook AFDX arrival curve uses sigma = Lmax
@@ -65,12 +70,12 @@ class GeneralSettings(BaseModel):
     seq_num_default: int = 0
 
     # --- Output ---------------------------------------------------------------------------
-    # VLRouter opens its table file relative to the simulation process's working directory. The
-    # generator writes bare filenames ("S1.txt") and the validation runner sets cwd to the output
-    # directory, so they resolve. If you copy the generated folder into an OMNeT++ project and run
-    # it from a different working directory, set this prefix accordingly
-    # (e.g. "networks/MyNetwork/").
+    # Optional route subdirectory, relative to the generated INI via absFilePath().
+    # Retained for existing projects that keep route tables separately.
     route_table_path_prefix: str = ""
+    # Exact destination chosen by the user. Relative paths start at the creator
+    # tool directory; empty preserves output/<network name>.
+    output_directory: str = ""
 
     # Simulated seconds the validation run should cover.
     validation_sim_time_limit_s: float = Field(default=1.0, gt=0)
@@ -85,6 +90,7 @@ class EnvironmentConfig(BaseModel):
     omnetpp_lib_dir: str = ""
     afdx_src_dir: str = ""
     queueinglib_dir: str = ""
+    inet_src_dir: str = ""
     # The target OMNeT++ project's own src/ dir (for its package.ned).
     project_src_dir: str = ""
     binary_path: str = ""
