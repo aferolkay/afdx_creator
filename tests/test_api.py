@@ -131,6 +131,76 @@ def test_generate_rejects_an_invalid_topology(client):
     assert response.json()["detail"]["problems"]
 
 
+def test_documentation_is_one_portable_file_in_selected_output(client, tmp_path):
+    from xml.etree import ElementTree
+
+    project_id = _make_project(client)
+    client.put(f"/api/projects/{project_id}", json={"general_settings": {
+        "output_directory": str(tmp_path / "documentation output"),
+        "switch_fabric_delay_s": 0.00014,
+        "switch_clock": {"oscillator": "random", "drift_ppm": 25},
+    }})
+    result = client.post(f"/api/projects/{project_id}/documentation")
+    assert result.status_code == 200
+    payload = result.json()
+    directory = tmp_path / "documentation output"
+    assert list(directory.iterdir()) == [directory / "test_net_documentation.html"]
+    response = client.get(payload["url"])
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert response.headers["content-disposition"].startswith("inline")
+    html = response.text
+    assert html == (directory / payload["filename"]).read_text()
+    assert html.index('id="topology"') < html.index('id="virtual-links"') < html.index('id="appendix"')
+    assert "140us" in html and "random" in html and "25 ppm" in html
+    assert "E0 → S1 → E1" in html
+    assert '<script src=' not in html and '<link ' not in html and '<img ' not in html
+    svg = ElementTree.fromstring(html[html.index('<svg '):html.index('</svg>') + 6])
+    ns = {"svg": "http://www.w3.org/2000/svg"}
+    assert len(svg.findall("svg:g", ns)) == 3
+    assert len(svg.findall("svg:line", ns)) == 2
+    # All nodes default to (0, 0) in this fixture; exported boxes must be distinct.
+    rectangles = svg.findall("svg:g/svg:rect", ns)
+    assert len({(r.attrib["x"], r.attrib["y"]) for r in rectangles}) == 3
+    download = client.get(payload["url"] + "?download=true")
+    assert download.headers["content-disposition"].startswith("attachment")
+    assert download.text == html
+
+
+def test_documentation_preserves_multicast_timing_and_escapes_labels(client):
+    from copy import deepcopy
+
+    network = deepcopy(SMALL_NETWORK)
+    network["nodes"].append({"id": "es2", "kind": "end_system", "label": "E2"})
+    network["edges"].append({"id": "e3", "node_a_id": "sw1", "node_b_id": "es2"})
+    network["nodes"][0]["label"] = '<script>alert("node")</script>'
+    network["virtual_links"][0].update({
+        "label": "<img src=x onerror=alert(1)>",
+        "destination_node_ids": ["es1", "es2"], "frame_bytes_max": 512,
+        "arrival_pattern": "uniform", "arrival_min_s": 0.003, "arrival_max_s": 0.008,
+        "rho_bps": 9000000, "sigma_bits": 30000,
+    })
+    project_id = _make_project(client, network, name="<script>project</script>")
+    payload = client.post(f"/api/projects/{project_id}/documentation").json()
+    html = client.get(payload["url"]).text
+    assert "&lt;script&gt;project&lt;/script&gt;" in html
+    assert "<script>project</script>" not in html and '<script>alert' not in html
+    assert "<img src=x" not in html
+    assert "256–512" in html and "Uniform gap 3–8" in html
+    assert "<div>E1</div><div>E2</div>" in html
+    assert "Manual" in html and "30000" in html
+    assert "E1" in html and "E2" in html
+
+
+def test_documentation_rejects_invalid_topology_and_missing_projects(client):
+    assert client.post("/api/projects/missing/documentation").status_code == 404
+    project_id = _make_project(client, {**SMALL_NETWORK, "edges": []})
+    assert client.get(f"/api/projects/{project_id}/documentation").status_code == 404
+    response = client.post(f"/api/projects/{project_id}/documentation")
+    assert response.status_code == 400
+    assert response.json()["detail"]["problems"]
+
+
 def test_traffic_suggestion_matches_the_python_formula(client):
     response = client.post("/api/suggest-traffic", json={"payload_bytes": 1183, "bag_s": 0.001})
     data = response.json()

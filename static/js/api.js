@@ -45,6 +45,7 @@ window.API = (function () {
     },
     getProblems: (id) => request("GET", `/api/projects/${id}/problems`),
     generate: (id) => request("POST", `/api/projects/${id}/generate`),
+    createDocumentation: (id) => request("POST", `/api/projects/${id}/documentation`),
     validate: (id) => request("POST", `/api/projects/${id}/validate`),
     getConstants: () => request("GET", "/api/constants"),
     getEnvironment: () => request("GET", "/api/environment"),

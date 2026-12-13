@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ project.name }} — Network documentation</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #f1f5f9; color: #17283b; font: 15px/1.5 system-ui, sans-serif; }
+main { max-width: 1440px; margin: auto; padding: 32px; }
+header, section { background: white; border: 1px solid #d8e1eb; border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+h1 { font-size: 32px; margin: 4px 0 12px; overflow-wrap: anywhere; }
+h2 { font-size: 23px; margin: 0 0 10px; } h3 { margin-top: 28px; }
+p { margin: 8px 0 16px; } .muted { color: #52647a; } .eyebrow { color: #126c87; letter-spacing: .1em; font-size: 12px; font-weight: 700; }
+nav, .tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+nav a, button { color: #125b86; background: #f0f7fc; border: 1px solid #c4d6e5; padding: 7px 12px; border-radius: 6px; text-decoration: none; font: inherit; cursor: pointer; }
+.tools { margin-bottom: 12px; } .diagram { overflow: auto; border: 1px solid #e2e8f0; border-radius: 8px; background: #fbfdff; }
+svg { display: block; width: 100%; height: auto; max-height: 680px; min-height: 240px; }
+svg text { font-family: system-ui, sans-serif; fill: #17283b; font-size: 16px; font-weight: 600; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+caption { text-align: left; color: #52647a; padding-bottom: 10px; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #dce4ee; vertical-align: top; overflow-wrap: anywhere; }
+th { background: #eaf1f7; font-size: 12px; text-transform: uppercase; letter-spacing: .025em; }
+tbody tr:nth-child(even) { background: #f7f9fc; }
+.numeric { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vls { min-width: 860px; } .vls td:nth-child(4) { min-width: 150px; }
+.small { font-size: 12px; } .warning { padding: 12px; border-left: 4px solid #c18719; background: #fff8e6; }
+code { font-size: 13px; } .route { display: block; margin-bottom: 5px; }
+@media (max-width: 700px) { main { padding: 10px; } header, section { padding: 16px; } }
+@page { size: A4 landscape; margin: 12mm; }
+@media print {
+  body { background: white; font-size: 10pt; } main { padding: 0; max-width: none; }
+  header, section { border: 0; padding: 0; border-radius: 0; margin-bottom: 18px; }
+  nav, .tools { display: none; } h1 { font-size: 24pt; } h2 { font-size: 17pt; }
+  #virtual-links, #appendix { break-before: page; }
+  .diagram { overflow: visible; break-inside: avoid; } svg { width: 100% !important; height: auto !important; min-height: 0; max-height: 145mm !important; }
+  .table-wrap { overflow: visible; } .vls { min-width: 0; } table { font-size: 9pt; table-layout: fixed; }
+  th, td { padding: 6px; } .numeric { white-space: normal; } thead { display: table-header-group; }
+  tr { break-inside: avoid; } h2, h3 { break-after: avoid; } a { color: inherit; }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="eyebrow">AFDX NETWORK DOCUMENTATION</div>
+  <h1>{{ project.name }}</h1>
+  <p class="muted">{{ context.graph.end_systems()|length }} end systems · {{ context.graph.switches()|length }} logical switches · {{ project.edges|length }} physical links per plane · {{ project.virtual_links|length }} virtual links</p>
+  <p class="small muted">Project updated: {{ project.updated_at.isoformat() }}. This document describes the configuration; it is not a simulation validation report.</p>
+  <nav aria-label="Document sections"><a href="#topology">Topology</a><a href="#virtual-links">Virtual links</a><a href="#appendix">Technical appendix</a><button id="print">Print / Save as PDF</button></nav>
+</header>
+<section id="topology">
+  <h2>1. Network topology</h2>
+  <p class="muted">Logical topology, mirrored onto redundant planes A and B. Blue rounded boxes are end systems; green boxes are switches. Lines are full-duplex physical links.</p>
+  <div class="tools"><button id="zoom-in" aria-label="Zoom into topology">Zoom +</button><button id="zoom-out" aria-label="Zoom out of topology">Zoom −</button><button id="fit">Fit topology</button><span class="small muted">Scroll the diagram after zooming. Cable properties are listed in the appendix.</span></div>
+  <div class="diagram">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {{ diagram.width }} {{ diagram.height }}" role="img" aria-labelledby="topology-title topology-description">
+    <title id="topology-title">{{ project.name }} topology</title>
+    <desc id="topology-description">{{ project.nodes|length }} devices connected by {{ project.edges|length }} full-duplex links. Device identities and connections are also listed in the technical appendix.</desc>
+    {% for item in diagram.edges %}
+    <line x1="{{ item.start[0] }}" y1="{{ item.start[1] }}" x2="{{ item.end[0] }}" y2="{{ item.end[1] }}" stroke="#71879e" stroke-width="2.5"><title>{{ item.edge.id }}: {{ node_name(item.edge.node_a_id) }} ↔ {{ node_name(item.edge.node_b_id) }}</title></line>
+    {% endfor %}
+    {% for item in diagram.nodes %}
+    <g><title>{{ item.node.label or item.node.id }} ({{ item.node.id }}) — {{ item.node.kind|replace('_', ' ') }}</title>
+      <rect x="{{ item.x - diagram.box_width/2 }}" y="{{ item.y - diagram.box_height/2 }}" width="{{ diagram.box_width }}" height="{{ diagram.box_height }}" rx="{{ 18 if item.node.kind == 'end_system' else 3 }}" fill="{{ '#e6f2ff' if item.node.kind == 'end_system' else '#e1f5ec' }}" stroke="{{ '#2879af' if item.node.kind == 'end_system' else '#248061' }}" stroke-width="2"/>
+      {% for line in item.lines %}
+      <text x="{{ item.x }}" y="{{ item.y + (loop.index0 - (item.lines|length - 1)/2)*19 + 6 }}" text-anchor="middle">{{ line }}</text>
+      {% endfor %}
+    </g>
+    {% endfor %}
+  </svg>
+  </div>
+</section>
+<section id="virtual-links">
+  <h2>2. Virtual links</h2>
+  <p class="muted">Payload is application data in bytes. BAG, source period / arrival gap, and offset are in milliseconds. A payload range is sampled uniformly for each frame. All destinations of a multicast VL are shown. ρ and σ are the effective policing values; * indicates a manual override.</p>
+  <div class="table-wrap"><table class="vls">
+    <caption>{{ project.virtual_links|length }} virtual links, in editor order</caption>
+    <thead><tr><th scope="col">VL ID</th><th scope="col">Label</th><th scope="col">Source</th><th scope="col">Destinations</th><th scope="col">Payload (B)</th><th scope="col">BAG (ms)</th><th scope="col">Source timing (ms)</th><th scope="col">Offset (ms)</th><th scope="col">ρ (Mbps)</th><th scope="col">σ (bits)</th></tr></thead>
+    <tbody>
+    {% for vl in project.virtual_links %}
+    {% set plan = plans[vl.id] %}
+    <tr><td class="numeric"><strong>{{ vl.route_table_key }}</strong></td><td>{{ vl.label or vl.hex_vl_id }}</td><td>{{ node_name(vl.source_node_id) }}</td><td>{% for dest in vl.destination_node_ids %}<div>{{ node_name(dest) }}</div>{% endfor %}</td>
+      <td class="numeric">{{ vl.frame_bytes }}{% if vl.has_variable_frame_size %}–{{ vl.frame_bytes_max }}{% endif %}</td><td class="numeric">{{ '%g'|format(vl.bag_s * 1000) }}</td>
+      <td>{% if vl.arrival_pattern == 'uniform' %}Uniform gap {{ '%g'|format(vl.effective_arrival_bounds()[0]*1000) }}–{{ '%g'|format(vl.effective_arrival_bounds()[1]*1000) }}{% else %}Periodic {{ '%g'|format(vl.effective_period_s * 1000) }}{% endif %}</td>
+      <td>{{ '%g'|format(vl.offset_s * 1000) if vl.offset_s is not none else 'Default (first arrival gap)' }}</td>
+      <td class="numeric">{{ '%g'|format(plan.rho_bps / 1e6) }}{{ '*' if not plan.rho_was_auto else '' }}</td>
+      <td class="numeric">{{ '%g'|format(plan.sigma_bits) }}{{ '*' if not plan.sigma_was_auto else '' }}</td></tr>
+    {% else %}<tr><td colspan="10">No virtual links configured.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+<section id="appendix">
+  <h2>3. Technical appendix</h2>
+  {% if context.warnings %}<h3>Configuration warnings</h3>{% for warning in context.warnings %}<p class="warning">{{ warning }}</p>{% endfor %}{% endif %}
+  <h3>Resolved routes and policing</h3>
+  <p class="muted">Routes use device labels. “Auto” indicates values computed by the generator. Routes apply to both redundant planes.</p>
+  <div class="table-wrap"><table><thead><tr><th>VL</th><th>Route(s)</th><th>ρ (Mbps)</th><th>σ (bits)</th><th>Lmax (bits)</th><th>Partition</th></tr></thead><tbody>
+    {% for vl in project.virtual_links %}{% set plan = plans[vl.id] %}
+    <tr><td>{{ plan.route_key }} · {{ plan.label }}</td><td>{% for path in plan.paths %}<span class="route">{% for node_id in path.node_ids %}{{ node_name(node_id) }}{% if not loop.last %} → {% endif %}{% endfor %}</span>{% endfor %}<small>{{ 'Explicit route' if vl.explicit_path_edge_ids else 'Shortest path' }}</small></td>
+      <td>{{ '%g'|format(plan.rho_bps / 1e6) }}<br><small>{{ 'Auto' if plan.rho_was_auto else 'Manual' }}</small></td><td>{{ '%g'|format(plan.sigma_bits) }}<br><small>{{ 'Auto' if plan.sigma_was_auto else 'Manual' }}{% if vl.sigma_margin_factor_override is not none %}; margin {{ vl.sigma_margin_factor_override }}{% endif %}</small></td><td>{{ plan.lmax_bits }}</td><td>{{ plan.partition_id }}</td></tr>
+    {% endfor %}
+  </tbody></table></div>
+  <h3>Devices</h3>
+  <table><thead><tr><th>Label</th><th>Internal ID</th><th>Role</th><th>Clock configuration</th></tr></thead><tbody>{% for node in project.nodes %}<tr><td>{{ node.label or node.id }}</td><td>{{ node.id }}</td><td>{{ node.kind|replace('_', ' ') }}</td><td>{{ 'Device override' if node.clock else 'Role default' }}</td></tr>{% endfor %}</tbody></table>
+  <h3>Physical links</h3>
+  <table><thead><tr><th>Link ID</th><th>Endpoint A</th><th>Endpoint B</th><th>Length (m)</th><th>Rate (Mbps)</th></tr></thead><tbody>{% for edge in project.edges %}<tr><td>{{ edge.id }}</td><td>{{ node_name(edge.node_a_id) }} ({{ edge.node_a_id }})</td><td>{{ node_name(edge.node_b_id) }} ({{ edge.node_b_id }})</td><td>{{ edge.length_m }}</td><td>{{ '%g'|format((edge.datarate_bps if edge.datarate_bps is not none else project.general_settings.channel_datarate_bps) / 1e6) }} {{ '(default)' if edge.datarate_bps is none else '(override)' }}</td></tr>{% endfor %}</tbody></table>
+  <h3>Simulation parameters and technological delays</h3>
+  <table><thead><tr><th>Parameter (saved field name)</th><th>Value</th></tr></thead><tbody>{% for key, value in settings.items() %}<tr><td>{{ key|replace('_', ' ') }}<br><code class="muted small">{{ key }}</code></td><td>{{ setting_value(key, value) }}</td></tr>{% endfor %}</tbody></table>
+  <h3>Free-running clocks and oscillators</h3>
+  <p class="muted">Device overrides replace their role default. A logical switch override applies to both A and B clocks; random samples remain independent. Zero recording interval disables periodic samples.</p>
+  {% for name, clock in clocks %}<h4>{{ name }}</h4><table><thead><tr><th>Clock parameter</th><th>Value</th></tr></thead><tbody>{% for key, value in clock.model_dump().items() %}<tr><td>{{ key|replace('_', ' ') }}</td><td>{{ setting_value(key, value) }}{% if key.endswith('_ppm') %} ppm{% endif %}</td></tr>{% endfor %}</tbody></table>{% endfor %}
+</section>
+</main>
+<script>
+(() => {
+  const svg = document.querySelector('svg');
+  let width = null;
+  function zoom(factor) {
+    width = Math.max(240, Math.min(20000, (width || svg.getBoundingClientRect().width) * factor));
+    svg.style.width = width + 'px';
+    svg.style.height = width * svg.viewBox.baseVal.height / svg.viewBox.baseVal.width + 'px';
+    svg.style.maxHeight = 'none';
+  }
+  document.getElementById('zoom-in').onclick = () => zoom(1.4);
+  document.getElementById('zoom-out').onclick = () => zoom(1 / 1.4);
+  document.getElementById('fit').onclick = () => { width = null; svg.removeAttribute('style'); };
+  document.getElementById('print').onclick = () => window.print();
+})();
+</script>
+</body>
+</html>

@@ -38,6 +38,17 @@ Opens at <http://127.0.0.1:8000/>. Everything runs locally; nothing is fetched f
    validation. Stored outside the project file, so projects stay portable between machines.
 5. **Generate** writes the files. **Generate & Validate** also runs the simulator and reports what
    it found.
+6. **Create documentation** saves current edits and opens a single, self-contained HTML document.
+   The topology diagram and complete virtual-links table come first. Resolved routes, policing,
+   cable properties, technological delays, and oscillator/clock settings are in the appendix.
+   Zoom the topology for inspection; use **Print / Save as PDF** for a landscape printout.
+   **Output** also provides open/download links if the browser blocks the new tab.
+
+Documentation is saved as `<network name>_documentation.html` in the same output directory used
+for generated networks. It works offline, with no external images, scripts, or stylesheets.
+Creating it needs no simulator environment and does not generate or run simulation files.
+The same topology and route validation used for generation applies. Recreating documentation
+replaces its previous HTML file; a document is a snapshot of the project when it was created.
 
 Generated networks land in `output/<network name>/`: a `.ned`, a `.ini`, and one routing table per
 switch. Set **Settings > Generated files > Output directory** to choose an exact destination.

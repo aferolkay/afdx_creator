@@ -147,24 +147,42 @@
 
     document.getElementById("btn-generate").onclick = () => runAction(false);
     document.getElementById("btn-validate").onclick = () => runAction(true);
+    document.getElementById("btn-documentation").onclick = () => runAction(false, true);
   }
 
-  async function runAction(withValidation) {
+  async function runAction(withValidation, documentation = false) {
     const buttons = [document.getElementById("btn-generate"),
-                     document.getElementById("btn-validate")];
+                     document.getElementById("btn-validate"),
+                     document.getElementById("btn-documentation")];
+    // Reserve the tab during the click so async saving does not trigger popup blockers.
+    const preview = documentation ? window.open("about:blank", "_blank") : null;
+    if (preview) preview.opener = null;
     buttons.forEach(b => b.disabled = true);
     showTab("output");
-    setOutput(`<p class="hint">${withValidation
+    setOutput(`<p class="hint">${documentation ? "Creating documentation..." : withValidation
       ? "Generating, then running the simulator. This can take a while."
       : "Generating..."}</p>`);
 
     try {
       if (!await Store.save()) throw new Error("Save failed. Correct the settings before generating.");
-      const result = withValidation
+      const projectId = Store.get().id;
+      const result = documentation ? await API.createDocumentation(projectId) : withValidation
         ? await API.validate(Store.get().id)
         : await API.generate(Store.get().id);
-      setOutput(withValidation ? renderValidation(result) : renderGeneration(result));
+      if (documentation) {
+        const url = Store.escapeHtml(result.url);
+        setOutput(`<div class="result-banner result-pass">Documentation created</div>
+          <p>Topology and virtual links are at the front; technical parameters are in the appendix.</p>
+          <p><a class="btn" href="${url}" target="_blank" rel="noopener">Open document</a>
+             <a class="btn" href="${url}?download=true">Download HTML</a></p>
+          <p class="hint">Saved to <code>${Store.escapeHtml(result.directory)}/${Store.escapeHtml(result.filename)}</code>.
+             Use Print / Save as PDF in the document to print it.</p>`);
+        if (preview) preview.location.replace(result.url);
+      } else {
+        setOutput(withValidation ? renderValidation(result) : renderGeneration(result));
+      }
     } catch (err) {
+      if (preview) preview.close();
       setOutput(`<div class="result-banner result-fail">Could not complete</div>
                  <pre class="log">${Store.escapeHtml(err.message)}</pre>`);
     } finally {

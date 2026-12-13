@@ -33,6 +33,7 @@ html, body {
 .brand { font-weight: 650; letter-spacing: .2px; color: var(--accent); }
 .spacer { flex: 1; }
 .project-controls, .actions { display: flex; align-items: center; gap: 8px; }
+.topbar, .project-controls, .actions { flex-wrap: wrap; }
 .save-state { color: var(--muted); font-size: 12px; min-width: 90px; text-align: right; }
 
 /* ---------- controls ---------- */

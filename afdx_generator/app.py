@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
-from .api import generate, projects
+from .api import documentation, generate, projects
 from .storage.paths import html_template_dir, static_dir
 
 _STATIC_URL = re.compile(r'(src|href)="(/static/[^"?]+)"')
@@ -40,6 +40,7 @@ def create_app() -> FastAPI:
 
     app.include_router(projects.router)
     app.include_router(generate.router)
+    app.include_router(documentation.router)
 
     app.mount("/static", StaticFiles(directory=static_dir()), name="static")
 
