@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "id": "ThreeEndsystems",
+  "name": "ThreeEndsystems",
+  "nodes": [
+    {
+      "id": "es1",
+      "kind": "end_system",
+      "label": "E0",
+      "x": 425.93088002288897,
+      "y": 318.5127977158642,
+      "clock": {
+        "oscillator": "constant",
+        "drift_ppm": 0.0,
+        "initial_time_s": 0.0,
+        "tick_length_s": 1e-8,
+        "recording_interval_s": 0.0,
+        "change_interval_s": 0.001,
+        "drift_change_ppm": 10.0,
+        "lower_limit_ppm": -200.0,
+        "upper_limit_ppm": 200.0
+      }
+    },
+    {
+      "id": "sw1",
+      "kind": "switch",
+      "label": "S1",
+      "x": 569.6699666062157,
+      "y": 356.7442918005864,
+      "clock": null
+    },
+    {
+      "id": "es2",
+      "kind": "end_system",
+      "label": "E1",
+      "x": 425.0259172156613,
+      "y": 451.79558321326726,
+      "clock": null
+    },
+    {
+      "id": "es3",
+      "kind": "end_system",
+      "label": "E2",
+      "x": 718.816680497249,
+      "y": 348.9267944034269,
+      "clock": null
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "node_a_id": "es1",
+      "node_b_id": "sw1",
+      "length_m": 10.0,
+      "datarate_bps": null
+    },
+    {
+      "id": "e2",
+      "node_a_id": "es2",
+      "node_b_id": "sw1",
+      "length_m": 10.0,
+      "datarate_bps": null
+    },
+    {
+      "id": "e3",
+      "node_a_id": "sw1",
+      "node_b_id": "es3",
+      "length_m": 10.0,
+      "datarate_bps": null
+    }
+  ],
+  "virtual_links": [
+    {
+      "id": "vl1",
+      "hex_vl_id": "0x1",
+      "label": "V1",
+      "frame_bytes": 2048,
+      "frame_bytes_max": null,
+      "source_node_id": "es1",
+      "destination_node_ids": [
+        "es3"
+      ],
+      "bag_s": 0.003,
+      "offset_s": 0.0005,
+      "arrival_pattern": "periodic",
+      "period_s": null,
+      "arrival_min_s": null,
+      "arrival_max_s": null,
+      "rho_bps": null,
+      "sigma_bits": null,
+      "sigma_margin_factor_override": null,
+      "explicit_path_edge_ids": null,
+      "partition_id": null
+    },
+    {
+      "id": "vl2",
+      "hex_vl_id": "0x2",
+      "label": "V2",
+      "frame_bytes": 512,
+      "frame_bytes_max": null,
+      "source_node_id": "es1",
+      "destination_node_ids": [
+        "es3"
+      ],
+      "bag_s": 0.001,
+      "offset_s": 0.0,
+      "arrival_pattern": "periodic",
+      "period_s": null,
+      "arrival_min_s": null,
+      "arrival_max_s": null,
+      "rho_bps": null,
+      "sigma_bits": null,
+      "sigma_margin_factor_override": null,
+      "explicit_path_edge_ids": null,
+      "partition_id": null
+    },
+    {
+      "id": "vl3",
+      "hex_vl_id": "0x3",
+      "label": "V3",
+      "frame_bytes": 2048,
+      "frame_bytes_max": null,
+      "source_node_id": "es2",
+      "destination_node_ids": [
+        "es3"
+      ],
+      "bag_s": 0.005,
+      "offset_s": 0.0015,
+      "arrival_pattern": "periodic",
+      "period_s": null,
+      "arrival_min_s": null,
+      "arrival_max_s": null,
+      "rho_bps": null,
+      "sigma_bits": null,
+      "sigma_margin_factor_override": null,
+      "explicit_path_edge_ids": null,
+      "partition_id": null
+    },
+    {
+      "id": "vl4",
+      "hex_vl_id": "0x4",
+      "label": "V4",
+      "frame_bytes": 2048,
+      "frame_bytes_max": null,
+      "source_node_id": "es2",
+      "destination_node_ids": [
+        "es3"
+      ],
+      "bag_s": 0.003,
+      "offset_s": 0.0005,
+      "arrival_pattern": "periodic",
+      "period_s": null,
+      "arrival_min_s": null,
+      "arrival_max_s": null,
+      "rho_bps": null,
+      "sigma_bits": null,
+      "sigma_margin_factor_override": null,
+      "explicit_path_edge_ids": null,
+      "partition_id": null
+    },
+    {
+      "id": "vl5",
+      "hex_vl_id": "0x5",
+      "label": "V5",
+      "frame_bytes": 256,
+      "frame_bytes_max": null,
+      "source_node_id": "es2",
+      "destination_node_ids": [
+        "es3"
+      ],
+      "bag_s": 0.001,
+      "offset_s": 0.0,
+      "arrival_pattern": "periodic",
+      "period_s": null,
+      "arrival_min_s": null,
+      "arrival_max_s": null,
+      "rho_bps": null,
+      "sigma_bits": null,
+      "sigma_margin_factor_override": null,
+      "explicit_path_edge_ids": null,
+      "partition_id": null
+    }
+  ],
+  "general_settings": {
+    "end_system_clock": {
+      "oscillator": "constant",
+      "drift_ppm": 0.0,
+      "initial_time_s": 0.0,
+      "tick_length_s": 1e-8,
+      "recording_interval_s": 0.05,
+      "change_interval_s": 0.001,
+      "drift_change_ppm": 10.0,
+      "lower_limit_ppm": -200.0,
+      "upper_limit_ppm": 200.0
+    },
+    "switch_clock": {
+      "oscillator": "constant",
+      "drift_ppm": 0.0,
+      "initial_time_s": 0.0,
+      "tick_length_s": 1e-8,
+      "recording_interval_s": 0.05,
+      "change_interval_s": 0.001,
+      "drift_change_ppm": 10.0,
+      "lower_limit_ppm": -200.0,
+      "upper_limit_ppm": 200.0
+    },
+    "sigma_margin_factor": 2.0,
+    "frame_header_length_bytes": 47,
+    "phy_overhead_bits": 160,
+    "switch_fabric_delay_s": 0.000014,
+    "latency_tech_tx_delay_s": 0.0,
+    "latency_tech_rx_delay_s": 0.0,
+    "regulator_max_vlid_queue_size": 1000,
+    "scheduler_service_time_s": 0.0,
+    "skew_max_s": 0.01,
+    "skew_max_test_enabled": false,
+    "redundancy_copy_to_link_a": true,
+    "redundancy_copy_to_link_b": true,
+    "channel_datarate_bps": 100000000.0,
+    "channel_length_m": 10.0,
+    "network_id": 153,
+    "interface_id": 0,
+    "udp_src_port": 4660,
+    "udp_dest_port": 22136,
+    "seq_num_default": 0,
+    "route_table_path_prefix": "",
+    "output_directory": "../networks/ThreeEndsystems",
+    "validation_sim_time_limit_s": 10.0
+  },
+  "created_at": "2026-12-13T17:06:07.823917Z",
+  "updated_at": "2026-12-13T17:31:20.979420Z"
+}
