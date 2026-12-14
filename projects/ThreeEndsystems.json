@@ -74,13 +74,13 @@
       "id": "vl1",
       "hex_vl_id": "0x1",
       "label": "V1",
-      "frame_bytes": 2048,
+      "frame_bytes": 1471,
       "frame_bytes_max": null,
       "source_node_id": "es1",
       "destination_node_ids": [
         "es3"
       ],
-      "bag_s": 0.003,
+      "bag_s": 0.002,
       "offset_s": 0.0005,
       "arrival_pattern": "periodic",
       "period_s": null,
@@ -118,14 +118,14 @@
       "id": "vl3",
       "hex_vl_id": "0x3",
       "label": "V3",
-      "frame_bytes": 2048,
+      "frame_bytes": 1471,
       "frame_bytes_max": null,
       "source_node_id": "es2",
       "destination_node_ids": [
         "es3"
       ],
-      "bag_s": 0.005,
-      "offset_s": 0.0015,
+      "bag_s": 0.004,
+      "offset_s": 0.0017,
       "arrival_pattern": "periodic",
       "period_s": null,
       "arrival_min_s": null,
@@ -140,14 +140,14 @@
       "id": "vl4",
       "hex_vl_id": "0x4",
       "label": "V4",
-      "frame_bytes": 2048,
+      "frame_bytes": 1471,
       "frame_bytes_max": null,
       "source_node_id": "es2",
       "destination_node_ids": [
         "es3"
       ],
-      "bag_s": 0.003,
-      "offset_s": 0.0005,
+      "bag_s": 0.002,
+      "offset_s": 0.0007,
       "arrival_pattern": "periodic",
       "period_s": null,
       "arrival_min_s": null,
@@ -169,7 +169,7 @@
         "es3"
       ],
       "bag_s": 0.001,
-      "offset_s": 0.0,
+      "offset_s": 0.0002,
       "arrival_pattern": "periodic",
       "period_s": null,
       "arrival_min_s": null,
@@ -228,5 +228,5 @@
     "validation_sim_time_limit_s": 10.0
   },
   "created_at": "2026-12-13T17:06:07.823917Z",
-  "updated_at": "2026-12-13T17:31:20.979420Z"
+  "updated_at": "2026-12-14T21:07:32.074827Z"
 }
