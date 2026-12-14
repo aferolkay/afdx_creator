@@ -69,30 +69,8 @@
       "id": "vl1",
       "hex_vl_id": "0x1",
       "label": "V1",
-      "frame_bytes": 1024,
-      "frame_bytes_max": 2048,
-      "source_node_id": "es1",
-      "destination_node_ids": [
-        "es2"
-      ],
-      "bag_s": 0.002,
-      "offset_s": 0.0,
-      "arrival_pattern": "periodic",
-      "period_s": null,
-      "arrival_min_s": null,
-      "arrival_max_s": null,
-      "rho_bps": null,
-      "sigma_bits": null,
-      "sigma_margin_factor_override": null,
-      "explicit_path_edge_ids": null,
-      "partition_id": null
-    },
-    {
-      "id": "vl2",
-      "hex_vl_id": "0x2",
-      "label": "V2",
-      "frame_bytes": 1024,
-      "frame_bytes_max": 2048,
+      "frame_bytes": 1471,
+      "frame_bytes_max": null,
       "source_node_id": "es1",
       "destination_node_ids": [
         "es2"
@@ -153,9 +131,9 @@
     "udp_dest_port": 22136,
     "seq_num_default": 0,
     "route_table_path_prefix": "",
-    "output_directory": "",
+    "output_directory": "../networks/TwoEndsystems",
     "validation_sim_time_limit_s": 1.0
   },
   "created_at": "2026-12-12T22:11:24.690301Z",
-  "updated_at": "2026-12-13T08:07:22.053325Z"
+  "updated_at": "2026-12-14T20:59:08.604599Z"
 }
