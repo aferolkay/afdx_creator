@@ -33,6 +33,7 @@
     <div class="panel-head">
       <h2>Topology</h2>
       <div class="panel-tools">
+        <button id="btn-timeline" class="btn btn-small">Packet timeline</button>
         <button id="btn-add-es" class="btn btn-small">+ End system</button>
         <button id="btn-add-sw" class="btn btn-small">+ Switch</button>
         <button id="btn-draw-link" class="btn btn-small"
@@ -76,6 +77,40 @@
   </section>
 </main>
 
+<dialog id="timeline" aria-labelledby="timeline-title">
+  <div class="timeline-head">
+    <h2 id="timeline-title">Packet timeline</h2>
+    <button class="btn" id="timeline-copy" disabled title="Copy the current view as a high-resolution PNG">Copy image</button>
+    <button class="btn" id="timeline-download" disabled title="Save the current view as a high-resolution PNG">Download PNG</button>
+    <button class="btn" id="timeline-reset">Reset clocks</button>
+    <button class="btn" id="timeline-close">Close</button>
+  </div>
+  <div class="timeline-layout">
+    <aside>
+      <strong>End systems</strong>
+      <p>Positive lead shifts releases earlier. Positive drift speeds up the clock. Changes apply only here.</p>
+      <label><input type="checkbox" id="timeline-mean"> Use mean gaps for sporadic VLs</label>
+      <div id="timeline-sources"></div>
+    </aside>
+    <section>
+      <strong id="timeline-summary" role="status"></strong>
+      <div class="timeline-head">
+        <button class="btn" id="timeline-fit">Fit 2H</button>
+        <button class="btn" id="timeline-minus" aria-label="Zoom out">−</button>
+        <button class="btn" id="timeline-plus" aria-label="Zoom in">+</button>
+        <input type="range" min="0" max="10000" id="timeline-pan" aria-label="Pan timeline">
+        <button class="btn" id="timeline-next">Next overlap</button>
+      </div>
+      <canvas id="timeline-chart" aria-label="Packet windows by end system, in microseconds"></canvas>
+      <div id="timeline-export" role="status"></div>
+      <div id="timeline-info"></div>
+      <p>Each bar spans one release through its wire time at the source link rate, using maximum payload, frame header and physical overhead. Red bands show simultaneous traffic from different end systems. Contention depends on shared paths and queueing.</p>
+      <p>H uses nominal source periods. Drift changes release spacing across the two cycles. Hover for packet details or click to zoom.</p>
+      <p id="timeline-notes"></p>
+    </section>
+  </div>
+</dialog>
+
 <!-- Load order matters: edgehandles reads window._ at load time. See static/vendor/VENDOR_VERSIONS.md -->
 <script src="/static/vendor/lodash.min.js"></script>
 <script src="/static/vendor/cytoscape.min.js"></script>
@@ -89,5 +124,6 @@
 <script src="/static/js/settings_panel.js"></script>
 <script src="/static/js/clock_panel.js"></script>
 <script src="/static/js/main.js"></script>
+<script src="/static/js/timeline.js"></script>
 </body>
 </html>

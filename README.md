@@ -58,6 +58,32 @@ generated files with the same names there. The generated NED remains in the defa
 placing it under an existing NED package still requires updating its package declaration and
 the INI's network name.
 
+## Packet timeline
+
+Open **Topology → Packet timeline** and select one or more senders. Each sender has a row
+with separate lanes for its virtual links. The shared time axis covers two nominal
+hyperperiods. H is the least common multiple of the source periods, using BAG where the
+period is blank. The first release uses the VL offset or one period if blank.
+
+**Lead (µs)** advances releases for positive values and delays them for negative values.
+It shifts the schedule after the configured initial clock time has been applied.
+**Drift (ppm)** sets the preview clock speed. Positive values shorten the gaps.
+Reset clocks restores the project defaults and device overrides. The preview never saves edits.
+
+Try **ThreeEndsystems** with E0 and E1 selected. Set E1 lead to 200 µs and click
+**Next overlap** to inspect each red interval. Click the chart to zoom, pan with the
+slider, and use **Fit 2H** to return to the full schedule.
+
+**Copy image** and **Download PNG** export the visible time range at 3840 pixels wide,
+including the clock settings for each sender. Use **Fit 2H** before exporting for the
+full schedule. Download works even when the browser disallows clipboard access.
+
+Each bar lasts `((maximum payload bytes + header bytes) × 8 + physical overhead bits) / link rate`
+seconds. The preview uses constant drift, ignores clock tick rounding and excludes sporadic
+links unless you opt into fixed mean gaps. Red bands indicate concurrent source windows.
+Actual contention also depends on scheduling, regulation, routing and queueing.
+The preview supports up to 50,000 packets.
+
 ## Statistics and device clocks
 
 Every generated network includes one top-level `statistics: NetworkStatistics` collector.

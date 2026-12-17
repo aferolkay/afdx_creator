@@ -32,6 +32,7 @@ window.API = (function () {
   }
 
   return {
+    timeline: (project, sources, mean) => request("POST", "/api/timeline?mean_gaps=" + mean, {project, sources}),
     listProjects: () => request("GET", "/api/projects"),
     createProject: (name) => request("POST", "/api/projects", { name }),
     getProject: (id) => request("GET", `/api/projects/${id}`),

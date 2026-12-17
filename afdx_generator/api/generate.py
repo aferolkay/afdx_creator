@@ -11,10 +11,20 @@ from ..models.settings import EnvironmentConfig, GeneralSettings
 from ..storage import project_store
 from ..storage.paths import generation_directory
 from ..trafficmath.rho_sigma import suggest
+from ..trafficmath.timeline import Scenario, timeline
+from ..models.project import Project
 from ..validation.runner import run_validation
 from .projects import get_project_or_404
 
 router = APIRouter(prefix="/api", tags=["generate"])
+
+
+@router.post("/timeline")
+def packet_timeline(project: Project, sources: dict[str, Scenario], mean_gaps: bool = False):
+    try:
+        return timeline(project, sources, mean_gaps)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.get("/constants")
