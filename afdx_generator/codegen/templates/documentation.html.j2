@@ -13,7 +13,7 @@ h1 { font-size: 32px; margin: 4px 0 12px; overflow-wrap: anywhere; }
 h2 { font-size: 23px; margin: 0 0 10px; } h3 { margin-top: 28px; }
 p { margin: 8px 0 16px; } .muted { color: #52647a; } .eyebrow { color: #126c87; letter-spacing: .1em; font-size: 12px; font-weight: 700; }
 nav, .tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-nav a, button { color: #125b86; background: #f0f7fc; border: 1px solid #c4d6e5; padding: 7px 12px; border-radius: 6px; text-decoration: none; font: inherit; cursor: pointer; }
+nav a, .tools a, button { color: #125b86; background: #f0f7fc; border: 1px solid #c4d6e5; padding: 7px 12px; border-radius: 6px; text-decoration: none; font: inherit; cursor: pointer; }
 .tools { margin-bottom: 12px; } .diagram { overflow: auto; border: 1px solid #e2e8f0; border-radius: 8px; background: #fbfdff; }
 svg { display: block; width: 100%; height: auto; max-height: 680px; min-height: 240px; }
 svg text { font-family: system-ui, sans-serif; fill: #17283b; font-size: 16px; font-weight: 600; }
@@ -53,7 +53,7 @@ code { font-size: 13px; } .route { display: block; margin-bottom: 5px; }
 <section id="topology">
   <h2>1. Network topology</h2>
   <p class="muted">Logical topology, mirrored onto redundant planes A and B. Blue rounded boxes are end systems; green boxes are switches. Lines are full-duplex physical links.</p>
-  <div class="tools"><button id="zoom-in" aria-label="Zoom into topology">Zoom +</button><button id="zoom-out" aria-label="Zoom out of topology">Zoom −</button><button id="fit">Fit topology</button><span class="small muted">Scroll the diagram after zooming. Cable properties are listed in the appendix.</span></div>
+  <div class="tools"><a download="{{ stem }}_topology.png" href="{{ downloads[stem ~ '_topology.png'] }}">Download topology PNG</a><button id="zoom-in" aria-label="Zoom into topology">Zoom +</button><button id="zoom-out" aria-label="Zoom out of topology">Zoom −</button><button id="fit">Fit topology</button><span class="small muted">Scroll the diagram after zooming. Cable properties are listed in the appendix.</span></div>
   <div class="diagram">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {{ diagram.width }} {{ diagram.height }}" role="img" aria-labelledby="topology-title topology-description">
     <title id="topology-title">{{ project.name }} topology</title>
@@ -75,18 +75,20 @@ code { font-size: 13px; } .route { display: block; margin-bottom: 5px; }
 <section id="virtual-links">
   <h2>2. Virtual links</h2>
   <p class="muted">Payload is application data in bytes. BAG, source period / arrival gap, and offset are in milliseconds. A payload range is sampled uniformly for each frame. All destinations of a multicast VL are shown. ρ and σ are the effective policing values; * indicates a manual override.</p>
+  <div class="tools">
+    <a download="{{ stem }}_virtual_links.png" href="{{ downloads[stem ~ '_virtual_links.png'] }}">Download VL table PNG</a>
+    <a download="{{ stem }}_virtual_links.csv" href="{{ downloads[stem ~ '_virtual_links.csv'] }}">Download VL table CSV</a>
+  </div>
   <div class="table-wrap"><table class="vls">
     <caption>{{ project.virtual_links|length }} virtual links, in editor order</caption>
-    <thead><tr><th scope="col">VL ID</th><th scope="col">Label</th><th scope="col">Source</th><th scope="col">Destinations</th><th scope="col">Payload (B)</th><th scope="col">BAG (ms)</th><th scope="col">Source timing (ms)</th><th scope="col">Offset (ms)</th><th scope="col">ρ (Mbps)</th><th scope="col">σ (bits)</th></tr></thead>
+    <thead><tr>{% for header in headers %}<th scope="col">{{ header }}</th>{% endfor %}</tr></thead>
     <tbody>
-    {% for vl in project.virtual_links %}
-    {% set plan = plans[vl.id] %}
-    <tr><td class="numeric"><strong>{{ vl.route_table_key }}</strong></td><td>{{ vl.label or vl.hex_vl_id }}</td><td>{{ node_name(vl.source_node_id) }}</td><td>{% for dest in vl.destination_node_ids %}<div>{{ node_name(dest) }}</div>{% endfor %}</td>
-      <td class="numeric">{{ vl.frame_bytes }}{% if vl.has_variable_frame_size %}–{{ vl.frame_bytes_max }}{% endif %}</td><td class="numeric">{{ '%g'|format(vl.bag_s * 1000) }}</td>
-      <td>{% if vl.arrival_pattern == 'uniform' %}Uniform gap {{ '%g'|format(vl.effective_arrival_bounds()[0]*1000) }}–{{ '%g'|format(vl.effective_arrival_bounds()[1]*1000) }}{% else %}Periodic {{ '%g'|format(vl.effective_period_s * 1000) }}{% endif %}</td>
-      <td>{{ '%g'|format(vl.offset_s * 1000) if vl.offset_s is not none else 'Default (first arrival gap)' }}</td>
-      <td class="numeric">{{ '%g'|format(plan.rho_bps / 1e6) }}{{ '*' if not plan.rho_was_auto else '' }}</td>
-      <td class="numeric">{{ '%g'|format(plan.sigma_bits) }}{{ '*' if not plan.sigma_was_auto else '' }}</td></tr>
+    {% for row in rows %}
+    <tr>
+      {% for cell in row %}
+      <td{% if loop.index in (1, 5, 6, 9, 10) %} class="numeric"{% endif %}>{% if loop.first %}<strong>{{ cell }}</strong>{% elif loop.index == 4 %}{% for dest in cell %}<div>{{ dest }}</div>{% endfor %}{% else %}{{ cell }}{% endif %}</td>
+      {% endfor %}
+    </tr>
     {% else %}<tr><td colspan="10">No virtual links configured.</td></tr>{% endfor %}
     </tbody>
   </table></div>

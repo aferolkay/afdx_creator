@@ -44,11 +44,14 @@ Opens at <http://127.0.0.1:8000/>. Everything runs locally; nothing is fetched f
    Zoom the topology for inspection; use **Print / Save as PDF** for a landscape printout.
    **Output** also provides open/download links if the browser blocks the new tab.
 
-Documentation is saved as `<network name>_documentation.html` in the same output directory used
-for generated networks. It works offline, with no external images, scripts, or stylesheets.
+**Create documentation** creates a `docs/` folder inside the network output directory.
+It saves `<network>_documentation.html`, `<network>_topology.png`,
+`<network>_virtual_links.png` and `<network>_virtual_links.csv` there.
+Both figures are 3840 pixels wide. The standalone HTML embeds these downloads so they
+remain available offline. Install updated requirements for Pillow, the local PNG renderer.
 Creating it needs no simulator environment and does not generate or run simulation files.
 The same topology and route validation used for generation applies. Recreating documentation
-replaces its previous HTML file; a document is a snapshot of the project when it was created.
+replaces all four files with a snapshot of the current project.
 
 Generated networks land in `output/<network name>/`: a `.ned`, a `.ini`, and one routing table per
 switch. Set **Settings > Generated files > Output directory** to choose an exact destination.

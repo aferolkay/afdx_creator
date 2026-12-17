@@ -131,7 +131,9 @@ def test_generate_rejects_an_invalid_topology(client):
     assert response.json()["detail"]["problems"]
 
 
-def test_documentation_is_one_portable_file_in_selected_output(client, tmp_path):
+def test_documentation_embeds_exports_in_selected_output(client, tmp_path):
+    from base64 import b64encode
+    from PIL import Image
     from xml.etree import ElementTree
 
     project_id = _make_project(client)
@@ -143,13 +145,27 @@ def test_documentation_is_one_portable_file_in_selected_output(client, tmp_path)
     result = client.post(f"/api/projects/{project_id}/documentation")
     assert result.status_code == 200
     payload = result.json()
-    directory = tmp_path / "documentation output"
-    assert list(directory.iterdir()) == [directory / "test_net_documentation.html"]
+    directory = tmp_path / "documentation output" / "docs"
+    assert payload["directory"] == str(directory)
+    assert list(directory.parent.iterdir()) == [directory]
+    assert {p.name for p in directory.iterdir()} == {
+        "test_net_documentation.html", "test_net_topology.png",
+        "test_net_virtual_links.png", "test_net_virtual_links.csv",
+    }
     response = client.get(payload["url"])
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/html")
     assert response.headers["content-disposition"].startswith("inline")
     html = response.text
+    for file in directory.iterdir():
+        if file.suffix == ".html":
+            continue
+        assert f'download="{file.name}"' in html
+        assert b64encode(file.read_bytes()).decode() in html
+        if file.suffix == ".png":
+            with Image.open(file) as image:
+                assert image.width == 3840 and image.format == "PNG"
+                image.verify()
     assert html == (directory / payload["filename"]).read_text()
     assert html.index('id="topology"') < html.index('id="virtual-links"') < html.index('id="appendix"')
     assert "140us" in html and "random" in html and "25 ppm" in html
@@ -168,6 +184,8 @@ def test_documentation_is_one_portable_file_in_selected_output(client, tmp_path)
 
 
 def test_documentation_preserves_multicast_timing_and_escapes_labels(client):
+    import csv
+    from pathlib import Path
     from copy import deepcopy
 
     network = deepcopy(SMALL_NETWORK)
@@ -183,6 +201,10 @@ def test_documentation_preserves_multicast_timing_and_escapes_labels(client):
     project_id = _make_project(client, network, name="<script>project</script>")
     payload = client.post(f"/api/projects/{project_id}/documentation").json()
     html = client.get(payload["url"]).text
+    with (Path(payload["directory"]) / payload["filename"].replace("_documentation.html", "_virtual_links.csv")).open(encoding="utf-8-sig", newline="") as stream:
+        headers, row = csv.reader(stream)
+    assert len(headers) == len(row) == 10
+    assert row[3:] == ["E1, E2", "256–512", "2", "Uniform gap 3–8", "0", "9*", "30000*"]
     assert "&lt;script&gt;project&lt;/script&gt;" in html
     assert "<script>project</script>" not in html and '<script>alert' not in html
     assert "<img src=x" not in html

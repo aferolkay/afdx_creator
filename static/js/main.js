@@ -172,7 +172,7 @@
       if (documentation) {
         const url = Store.escapeHtml(result.url);
         setOutput(`<div class="result-banner result-pass">Documentation created</div>
-          <p>Topology and virtual links are at the front; technical parameters are in the appendix.</p>
+          <p>The document includes downloads for the topology PNG, VL table PNG and CSV. Copies are saved beside the HTML file.</p>
           <p><a class="btn" href="${url}" target="_blank" rel="noopener">Open document</a>
              <a class="btn" href="${url}?download=true">Download HTML</a></p>
           <p class="hint">Saved to <code>${Store.escapeHtml(result.directory)}/${Store.escapeHtml(result.filename)}</code>.

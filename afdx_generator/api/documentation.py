@@ -12,7 +12,7 @@ router = APIRouter(prefix="/api/projects", tags=["documentation"])
 
 
 def _document_path(project):
-    return generation_directory(project) / f"{project.ned_network_name}_documentation.html"
+    return generation_directory(project) / "docs" / f"{project.ned_network_name}_documentation.html"
 
 
 @router.post("/{project_id}/documentation")
@@ -22,15 +22,16 @@ def create_documentation(project_id: str):
         context = assemble(project)
     except GenerationError as exc:
         raise HTTPException(status_code=400, detail={"problems": exc.problems})
-    text = render_documentation(context)
-    path = _document_path(project)
     try:
+        files = render_documentation(context)
+        path = _document_path(project)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
-    except OSError as exc:
+        for filename, content in files.items():
+            (path.parent / filename).write_bytes(content)
+    except (OSError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=f"Could not write documentation: {exc}")
     return {
-        "directory": str(path.parent), "filename": path.name,
+        "directory": str(path.parent), "filename": path.name, "files": list(files),
         "url": f"/api/projects/{project.id}/documentation",
         "warnings": context.warnings,
     }

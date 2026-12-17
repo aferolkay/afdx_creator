@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from base64 import b64encode
 from collections import deque
 import math
 from pathlib import Path
@@ -11,6 +12,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from .context import RenderContext
 from .render import format_time
+from .document_exports import HEADERS, table_rows, table_csv, table_png, topology_png
 
 
 def _diagram(context: RenderContext) -> dict:
@@ -63,7 +65,7 @@ def _diagram(context: RenderContext) -> dict:
     }
 
 
-def render_documentation(context: RenderContext) -> str:
+def render_documentation(context: RenderContext) -> dict[str, bytes]:
     env = Environment(
         loader=FileSystemLoader(Path(__file__).parent / "templates"),
         autoescape=True, undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True,
@@ -90,8 +92,23 @@ def render_documentation(context: RenderContext) -> str:
     clocks = [("End-system default", project.general_settings.end_system_clock),
               ("Switch default (A and B)", project.general_settings.switch_clock)]
     clocks += [(f"{node_name(n.id)} ({n.id}) override", n.clock) for n in project.nodes if n.clock]
-    return env.get_template("documentation.html.j2").render(
-        project=project, context=context, diagram=_diagram(context), plans=plans,
+    diagram = _diagram(context)
+    rows = list(table_rows(project, plans))
+    stem = project.ned_network_name
+    files = {
+        f"{stem}_topology.png": topology_png(project.name, diagram),
+        f"{stem}_virtual_links.png": table_png(project.name, rows),
+        f"{stem}_virtual_links.csv": table_csv(rows),
+    }
+    downloads = {}
+    for filename, content in files.items():
+        mime = "image/png" if filename.endswith(".png") else "text/csv"
+        downloads[filename] = f"data:{mime};base64," + b64encode(content).decode("ascii")
+    html = env.get_template("documentation.html.j2").render(
+        project=project, context=context, diagram=diagram, plans=plans,
+        downloads=downloads, stem=stem, headers=HEADERS, rows=rows,
         node_name=node_name, fmt_time=format_time, setting_value=setting_value,
         settings=settings, clocks=clocks,
     )
+    files[f"{stem}_documentation.html"] = html.encode("utf-8")
+    return files
