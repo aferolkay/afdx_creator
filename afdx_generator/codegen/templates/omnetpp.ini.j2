@@ -119,6 +119,16 @@ network = {{ network_fqn }}
 #      frames : {{ vl.frame_size_description }}
 #      Lmax = {{ vl.lmax_bits }} bits{% if not vl.rho_was_auto %} | rho set manually{% endif %}{% if not vl.sigma_was_auto %} | sigma set manually{% endif %}
 
+{% if vl.is_ptp %}
+{{ net }}.{{ vl.source_ref }}.ptp.enabled = true
+{{ net }}.{{ vl.source_ref }}.ptp.applyClockCorrection = true
+{{ net }}.{{ vl.source_ref }}.ptp.masterId = {{ wiring.end_system_index[s.ptp_master_node_id] }}
+{{ net }}.{{ vl.source_ref }}.ptp.syncVirtualLinkId = {{ 5120 + wiring.end_system_index[s.ptp_master_node_id] }}
+{{ net }}.{{ vl.source_ref }}.ptp.delayReqVirtualLinkId = {{ vl.numeric_id }}
+{{ net }}.{{ vl.source_ref }}.ptp.bag = 1ms
+{{ net }}.{{ vl.source_ref }}.ptp.syncInterval = {{ vl.arrival_expression }}
+{{ net }}.{{ vl.source_ref }}.ptp.offset = {{ fmt_time(vl.offset_s) }}
+{% else %}
 {{ net }}.{{ vl.source_ref }}.{{ profile.submodules.message_source_vector }}[{{ vl.stream_index }}].{{ profile.source.packet_length }} = {{ vl.packet_length_expression }}
 {{ net }}.{{ vl.source_ref }}.{{ profile.submodules.message_source_vector }}[{{ vl.stream_index }}].{{ profile.source.inter_arrival_time }} = {{ vl.arrival_expression }}
 {% if vl.offset_s is not none %}
@@ -131,6 +141,7 @@ network = {{ network_fqn }}
 {{ net }}.{{ vl.source_ref }}.{{ profile.submodules.marshall_vector }}[{{ vl.stream_index }}].{{ profile.marshall.bag }} = {{ fmt_time(vl.bag_s) }}
 {{ net }}.{{ vl.source_ref }}.{{ profile.submodules.marshall_vector }}[{{ vl.stream_index }}].{{ profile.marshall.rho }} = {{ fmt_rate(vl.rho_bps) }}
 {{ net }}.{{ vl.source_ref }}.{{ profile.submodules.marshall_vector }}[{{ vl.stream_index }}].{{ profile.marshall.sigma }} = {{ fmt_number(vl.sigma_bits) }}
+{% endif %}
 {% endfor %}
 
 # Named alias for Generate & Validate; plain command-line runs use General.

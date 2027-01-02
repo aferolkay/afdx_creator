@@ -71,6 +71,7 @@
   ],
   "virtual_links": [
     {
+      "is_ptp": false,
       "id": "vl1",
       "hex_vl_id": "0x1",
       "label": "V1",
@@ -93,6 +94,7 @@
       "partition_id": null
     },
     {
+      "is_ptp": false,
       "id": "vl2",
       "hex_vl_id": "0x2",
       "label": "V2",
@@ -115,6 +117,7 @@
       "partition_id": null
     },
     {
+      "is_ptp": false,
       "id": "vl3",
       "hex_vl_id": "0x3",
       "label": "V3",
@@ -137,6 +140,7 @@
       "partition_id": null
     },
     {
+      "is_ptp": false,
       "id": "vl4",
       "hex_vl_id": "0x4",
       "label": "V4",
@@ -159,6 +163,7 @@
       "partition_id": null
     },
     {
+      "is_ptp": false,
       "id": "vl5",
       "hex_vl_id": "0x5",
       "label": "V5",
@@ -179,9 +184,81 @@
       "sigma_margin_factor_override": null,
       "explicit_path_edge_ids": null,
       "partition_id": null
+    },
+    {
+      "is_ptp": true,
+      "id": "ptp:es1",
+      "hex_vl_id": "0x1400",
+      "label": "PTP E0",
+      "frame_bytes": 64,
+      "frame_bytes_max": null,
+      "source_node_id": "es1",
+      "destination_node_ids": [
+        "es2",
+        "es3"
+      ],
+      "bag_s": 0.001,
+      "offset_s": 0.0,
+      "arrival_pattern": "periodic",
+      "period_s": 0.128,
+      "arrival_min_s": null,
+      "arrival_max_s": null,
+      "rho_bps": 672000.0,
+      "sigma_bits": 1344.0,
+      "sigma_margin_factor_override": null,
+      "explicit_path_edge_ids": null,
+      "partition_id": null
+    },
+    {
+      "is_ptp": true,
+      "id": "ptp:es2",
+      "hex_vl_id": "0x1401",
+      "label": "PTP E1",
+      "frame_bytes": 64,
+      "frame_bytes_max": null,
+      "source_node_id": "es2",
+      "destination_node_ids": [
+        "es1"
+      ],
+      "bag_s": 0.001,
+      "offset_s": 0.0,
+      "arrival_pattern": "periodic",
+      "period_s": 0.128,
+      "arrival_min_s": null,
+      "arrival_max_s": null,
+      "rho_bps": 672000.0,
+      "sigma_bits": 1344.0,
+      "sigma_margin_factor_override": null,
+      "explicit_path_edge_ids": null,
+      "partition_id": null
+    },
+    {
+      "is_ptp": true,
+      "id": "ptp:es3",
+      "hex_vl_id": "0x1402",
+      "label": "PTP E2",
+      "frame_bytes": 64,
+      "frame_bytes_max": null,
+      "source_node_id": "es3",
+      "destination_node_ids": [
+        "es1"
+      ],
+      "bag_s": 0.001,
+      "offset_s": 0.0,
+      "arrival_pattern": "periodic",
+      "period_s": 0.128,
+      "arrival_min_s": null,
+      "arrival_max_s": null,
+      "rho_bps": 672000.0,
+      "sigma_bits": 1344.0,
+      "sigma_margin_factor_override": null,
+      "explicit_path_edge_ids": null,
+      "partition_id": null
     }
   ],
   "general_settings": {
+    "ptp_enabled": true,
+    "ptp_master_node_id": "es1",
     "end_system_clock": {
       "oscillator": "constant",
       "drift_ppm": 0.0,
@@ -228,5 +305,5 @@
     "validation_sim_time_limit_s": 10.0
   },
   "created_at": "2026-12-13T17:06:07.823917Z",
-  "updated_at": "2026-12-17T20:52:30.647975Z"
+  "updated_at": "2027-01-02T14:46:14.136402Z"
 }

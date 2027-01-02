@@ -283,3 +283,28 @@ def test_environment_config_round_trips(client):
     stored = client.get("/api/environment").json()
     assert stored["binary_path"] == "/tmp/x"
     assert stored["afdx_src_dir"] == "/tmp/afdx"
+
+
+def test_ptp_enable_edit_generate_and_disable(client, tmp_path):
+    project_id = _make_project(client, name="ptp test")
+    response = client.put(f"/api/projects/{project_id}", json={
+        "general_settings": {"ptp_enabled": True, "ptp_master_node_id": "es1"}})
+    assert response.status_code == 200
+    project = response.json()
+    links = project["virtual_links"]
+    ptp = [v for v in links if v["is_ptp"]]
+    assert [v["hex_vl_id"] for v in ptp] == ["0x1400", "0x1401"]
+    assert ptp[0]["destination_node_ids"] == ["es1"]
+    ptp[1]["period_s"], ptp[1]["offset_s"] = .256, .002
+    ptp[1]["bag_s"] = .032
+    client.put(f"/api/projects/{project_id}", json={"virtual_links": links})
+    project = client.get(f"/api/projects/{project_id}").json()
+    assert project["virtual_links"][-1]["bag_s"] == .001
+    assert project["virtual_links"][-1]["period_s"] == .256
+    assert client.post(f"/api/projects/{project_id}/generate").status_code == 200
+    ini = (tmp_path / "output" / "ptp_test" / "ptp_test.ini").read_text()
+    assert "ES[1].ptp.syncInterval = 256ms" in ini
+    assert "ES[1].ptp.offset = 2ms" in ini
+    response = client.put(f"/api/projects/{project_id}", json={
+        "general_settings": {"ptp_enabled": False}})
+    assert len(response.json()["virtual_links"]) == 1

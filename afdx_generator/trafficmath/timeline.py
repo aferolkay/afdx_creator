@@ -46,6 +46,9 @@ def timeline(project: Project, sources: dict[str, Scenario], mean_gaps: bool = F
     notices = []
     hyperperiod = 1
     for vl in project.virtual_links:
+        if vl.is_ptp:
+            notices.append(f"{vl.hex_vl_id} excluded (PTP protocol traffic)")
+            continue
         if vl.source_node_id not in sources:
             continue
         if vl.arrival_pattern == "uniform":

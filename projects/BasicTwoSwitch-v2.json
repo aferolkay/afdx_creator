@@ -121,6 +121,7 @@
   ],
   "virtual_links": [
     {
+      "is_ptp": false,
       "id": "vl1",
       "hex_vl_id": "0x1",
       "label": "V1",
@@ -143,6 +144,7 @@
       "partition_id": null
     },
     {
+      "is_ptp": false,
       "id": "vl2",
       "hex_vl_id": "0x2",
       "label": "V2",
@@ -165,6 +167,7 @@
       "partition_id": null
     },
     {
+      "is_ptp": false,
       "id": "vl3",
       "hex_vl_id": "0x3",
       "label": "V3",
@@ -187,6 +190,7 @@
       "partition_id": null
     },
     {
+      "is_ptp": false,
       "id": "vl4",
       "hex_vl_id": "0x4",
       "label": "V4",
@@ -209,6 +213,7 @@
       "partition_id": null
     },
     {
+      "is_ptp": false,
       "id": "vl5",
       "hex_vl_id": "0x5",
       "label": "V5",
@@ -231,6 +236,7 @@
       "partition_id": null
     },
     {
+      "is_ptp": false,
       "id": "vl6",
       "hex_vl_id": "0x6",
       "label": "V6",
@@ -254,6 +260,8 @@
     }
   ],
   "general_settings": {
+    "ptp_enabled": false,
+    "ptp_master_node_id": "es1",
     "end_system_clock": {
       "oscillator": "constant",
       "drift_ppm": 0.0,
@@ -300,5 +308,5 @@
     "validation_sim_time_limit_s": 1.0
   },
   "created_at": "2026-12-21T19:42:48.306802Z",
-  "updated_at": "2026-12-25T19:54:09.130738Z"
+  "updated_at": "2027-01-02T14:41:56.386082Z"
 }

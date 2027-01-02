@@ -30,6 +30,7 @@ window.Store = (function () {
 
   function set(newProject) {
     project = newProject;
+    syncPtpLinks();
     // A different project means the old history is meaningless.
     undoStack = [];
     snapshot = clone(newProject);
@@ -78,6 +79,7 @@ window.Store = (function () {
   /* Record the change for undo, mark dirty, and schedule a save.
      Debounced so dragging a node doesn't spam the backend. */
   function touch({ immediate = false } = {}) {
+    syncPtpLinks();
     if (snapshot) {
       undoStack.push(snapshot);
       if (undoStack.length > MAX_UNDO) undoStack.shift();   // keep only the most recent steps
@@ -92,7 +94,41 @@ window.Store = (function () {
     saveTimer = setTimeout(save, immediate ? 0 : SAVE_DELAY_MS);
   }
 
+  // Match wiring.py's sorted end-system vector indices, including es10 before es2.
+  function syncPtpLinks() {
+    if (!project) return;
+    const settings = project.general_settings;
+    const previous = new Map(project.virtual_links.filter(v => v.is_ptp)
+      .map(v => [v.source_node_id, v]));
+    project.virtual_links = project.virtual_links.filter(v => !v.is_ptp);
+    if (!settings.ptp_enabled) return;
+    const nodes = project.nodes.filter(n => n.kind === "end_system")
+      .sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    if (!nodes.some(n => n.id === settings.ptp_master_node_id)) {
+      settings.ptp_master_node_id = nodes[0]?.id ?? null;
+    }
+    nodes.forEach((node, index) => {
+      const master = node.id === settings.ptp_master_node_id;
+      const destinations = master ? nodes.filter(n => n.id !== node.id).map(n => n.id)
+        : [settings.ptp_master_node_id];
+      if (!destinations.length) return;
+      const old = previous.get(node.id);
+      const bytes = master ? Math.max(64, 19 + 4 * nodes.length) : 64;
+      const bits = (bytes + 20) * 8;
+      project.virtual_links.push({
+        id: `ptp:${node.id}`, is_ptp: true,
+        hex_vl_id: "0x" + (0x1400 + index).toString(16).toUpperCase(),
+        label: `PTP ${node.label || node.id}`, frame_bytes: bytes, frame_bytes_max: null,
+        source_node_id: node.id, destination_node_ids: destinations,
+        bag_s: .001, offset_s: old?.offset_s ?? 0,
+        arrival_pattern: "periodic", period_s: old?.period_s ?? .128,
+        rho_bps: bits / .001, sigma_bits: 2 * bits,
+      });
+    });
+  }
+
   function payload() {
+    syncPtpLinks();
     return {
       name: project.name,
       nodes: project.nodes,

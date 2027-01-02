@@ -13,10 +13,13 @@ HEADERS = ("VL ID", "Label", "Source", "Destinations", "Payload (B)", "BAG (ms)"
 def table_rows(project, plans):
     for vl in project.virtual_links:
         plan = plans[vl.id]
-        payload = str(vl.frame_bytes)
+        payload = "-" if vl.is_ptp else str(vl.frame_bytes)
         if vl.has_variable_frame_size:
             payload += f"–{vl.frame_bytes_max}"
-        if vl.arrival_pattern == "uniform":
+        if vl.is_ptp:
+            role = "master" if vl.source_node_id == project.general_settings.ptp_master_node_id else "slave"
+            timing = f"PTP {role}, syncInterval {vl.effective_period_s*1000:.12g}"
+        elif vl.arrival_pattern == "uniform":
             low, high = vl.effective_arrival_bounds()
             timing = f"Uniform gap {low*1000:.12g}–{high*1000:.12g}"
         else:

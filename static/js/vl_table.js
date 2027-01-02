@@ -6,6 +6,7 @@
    numbers cannot drift even though the arithmetic appears twice. */
 window.VLTable = (function () {
   let table = null;
+  const regularOnly = cell => !cell.getRow().getData().is_ptp;
 
   /* Mirrors trafficmath.rho_sigma.wire_frame_bits */
   function lmaxBits(payloadBytes, headerBytes, phyOverheadBits) {
@@ -20,6 +21,7 @@ window.VLTable = (function () {
   */
   function gapFormatter(cell) {
     const row = cell.getRow().getData();
+    if (row.is_ptp) return trim(cell.getValue());
     const bag = Number(row.bag_ms);
     const parsed = parseRange(cell.getValue());
 
@@ -110,7 +112,7 @@ window.VLTable = (function () {
       const row = cell.getRow().getData();
       const manual = row[field];
       if (manual != null && manual !== "") {
-        return `<span class="cell-manual">${(Number(manual) / scale).toFixed(digits)}</span>`;
+        return `<span class="${row.is_ptp ? "cell-auto" : "cell-manual"}">${(Number(manual) / scale).toFixed(digits)}</span>`;
       }
       const auto = autoValues(row);
       if (!auto) return `<span class="cell-auto">-</span>`;
@@ -129,11 +131,23 @@ window.VLTable = (function () {
       selectableRows: true,
       placeholder: "No virtual links yet. Add one to describe a traffic stream.",
       columns: [
-        { title: "VL id", field: "hex_vl_id", editor: "input", width: 62,
+        { title: "VL id", field: "hex_vl_id", editor: "input", editable: regularOnly, width: 82,
           tooltip: "Hex identifier, e.g. 0x1. Must be unique." },
-        { title: "Name", field: "label", editor: "input", width: 60 },
-        { title: "Bytes", field: "bytes_text", editor: "input", width: 80,
+        { title: "Master", field: "ptp_master", width: 66,
+          formatter: cell => cell.getRow().getData().is_ptp
+            ? `<input type="checkbox" aria-label="Use ${Store.escapeHtml(cell.getRow().getData().hex_vl_id)} as PTP master" ${cell.getValue() ? "checked" : ""}>` : "-",
+          cellClick: (event, cell) => {
+            const row = cell.getRow().getData();
+            if (!row.is_ptp) return;
+            Store.get().general_settings.ptp_master_node_id = row.source_node_id;
+            Store.touch();
+            refresh();
+          },
+          tooltip: "Select the single PTP master. Sync goes to all slaves; requests return to master." },
+        { title: "Name", field: "label", editor: "input", editable: regularOnly, width: 90 },
+        { title: "Bytes", field: "bytes_text", editor: "input", editable: regularOnly, width: 80,
           formatter: (cell) => {
+            if (cell.getRow().getData().is_ptp) return "-";
             const parsed = parseRange(cell.getValue());
             if (!parsed) return '<span class="cell-bad">?</span>';
             return parsed[1] == null ? trim(parsed[0])
@@ -143,7 +157,7 @@ window.VLTable = (function () {
                    "(683, 1183)) varies the size per frame; rho/sigma are then sized for the " +
                    "largest." },
         { title: "From", field: "source_node_id", width: 66,
-          editor: "list", editorParams: { valuesLookup: nodeOptions },
+          editor: "list", editable: regularOnly, editorParams: { valuesLookup: nodeOptions },
           formatter: (cell) => nodeOptions()[cell.getValue()] || "-" },
         { title: "To", field: "destination_node_ids", width: 96,
           tooltip: "Destination end systems. Several = multicast.",
@@ -154,33 +168,33 @@ window.VLTable = (function () {
           },
           cellClick: (event, cell) => editDestinations(cell),
         },
-        { title: "BAG (ms)", field: "bag_ms", editor: "number", width: 74,
+        { title: "BAG (ms)", field: "bag_ms", editor: "number", editable: regularOnly, width: 74,
           editorParams: { min: 0.001, step: 0.5 },
           formatter: (cell) => trim(cell.getValue()),
           tooltip: "Minimum interval between frames." },
         { title: "Offset (us)", field: "offset_us", editor: "number", width: 78,
           formatter: (cell) => trim(cell.getValue()),
-          tooltip: "Release offset of the first frame." },
-        { title: "Arrival", field: "arrival_pattern", width: 76,
-          editor: "list",
+          tooltip: "Release offset of the first frame. PTP: first Sync delay for master; request delay after Sync for slaves (below 5000 us)." },
+        { title: "Arrival", field: "arrival_pattern", width: 100,
+          editor: "list", editable: regularOnly,
           editorParams: { values: { periodic: "periodic", uniform: "sporadic" } },
-          formatter: (cell) => cell.getValue() === "uniform"
+          formatter: (cell) => cell.getRow().getData().is_ptp ? "syncInterval" : cell.getValue() === "uniform"
             ? '<span class="cell-manual">sporadic</span>'
             : '<span class="cell-auto">periodic</span>',
           tooltip: "periodic = one frame every BAG. sporadic = the gap is redrawn at random " +
                    "from the Min..Max range for every frame." },
-        { title: "Gap (ms)", field: "gap_text", editor: "input", width: 92,
+        { title: "Gap / syncInterval (ms)", field: "gap_text", editor: "input", width: 150,
           formatter: (cell) => gapFormatter(cell),
-          tooltip: "How often a frame is offered. Periodic: a single value (defaults to the " +
+          tooltip: "PTP: syncInterval (must exceed the 5 ms response timeout); the master controls round timing. Periodic: a single value (defaults to the " +
                    "BAG; a larger value sends slower). Sporadic: a range like 2-6, redrawn per " +
                    "frame. The average must stay above the BAG." },
-        { title: "rho (Mbps)", field: "rho_bps", editor: "number", width: 84,
+        { title: "rho (Mbps)", field: "rho_bps", editor: "number", editable: regularOnly, width: 84,
           formatter: derivedFormatter("rho_bps", 3, 1e6),
           tooltip: "Sustained rate. Blank = computed as Lmax/BAG.",
           editorParams: { min: 0 },
           mutatorEdit: (value) => (value === "" || value == null) ? null : Number(value) * 1e6,
           accessorEdit: (value) => (value == null) ? "" : Number(value) / 1e6 },
-        { title: "sigma (bits)", field: "sigma_bits", editor: "number", width: 88,
+        { title: "sigma (bits)", field: "sigma_bits", editor: "number", editable: regularOnly, width: 88,
           formatter: derivedFormatter("sigma_bits", 0, 1),
           tooltip: "Burst allowance. Blank = margin x Lmax.",
           editorParams: { min: 0 },
@@ -222,6 +236,19 @@ window.VLTable = (function () {
       table.redraw(true);
     });
 
+    document.getElementById("ptp-enabled").onchange = event => {
+      Store.get().general_settings.ptp_enabled = event.target.checked;
+      Store.touch();
+      refresh();
+    };
+    let signature = "";
+    Store.onChange(project => {
+      if (!project) return;
+      const next = JSON.stringify([project.general_settings.ptp_enabled,
+        project.general_settings.ptp_master_node_id,
+        project.virtual_links.filter(v => v.is_ptp)]);
+      if (next !== signature) { signature = next; refresh(); }
+    });
     document.getElementById("btn-add-vl").onclick = addVL;
     document.getElementById("btn-delete-vl").onclick = deleteSelected;
   }
@@ -230,6 +257,7 @@ window.VLTable = (function () {
   function editDestinations(cell) {
     const options = nodeOptions();
     const row = cell.getRow().getData();
+    if (row.is_ptp) return;
     const labels = Object.entries(options).map(([id, label]) => label);
     const current = (row.destination_node_ids || []).map(id => options[id]).join(", ");
     const answer = prompt(
@@ -262,6 +290,19 @@ window.VLTable = (function () {
     const project = Store.get();
     const vl = project.virtual_links.find(item => item.id === row.id);
     if (!vl) return;
+    if (vl.is_ptp) {
+      const interval = Number(row.gap_text);
+      const offset = row.offset_us === "" ? 0 : Number(row.offset_us);
+      if (!Number.isFinite(interval) || interval <= 5 || !Number.isFinite(offset) || offset < 0
+          || (vl.source_node_id !== project.general_settings.ptp_master_node_id && offset >= 5000)) {
+        alert("PTP syncInterval must exceed 5 ms. Offset must be nonnegative; slave offsets must be below 5000 us (the response timeout).");
+        refresh();
+        return;
+      }
+      vl.period_s = interval / 1000;
+      vl.offset_s = offset / 1e6;
+      return;
+    }
 
     // A range in the gap column means sporadic; a single value means periodic. The dropdown and
     // the range notation therefore say the same thing, and the dropdown follows what was typed.
@@ -313,6 +354,8 @@ window.VLTable = (function () {
   function toRow(vl) {
     return {
       id: vl.id,
+      is_ptp: !!vl.is_ptp,
+      ptp_master: !!vl.is_ptp && vl.source_node_id === Store.get().general_settings.ptp_master_node_id,
       hex_vl_id: vl.hex_vl_id,
       label: vl.label,
       bytes_text: formatRange(vl.frame_bytes, vl.frame_bytes_max),
@@ -367,7 +410,7 @@ window.VLTable = (function () {
     const rows = table.getSelectedData();
     if (!rows.length) { alert("Select one or more rows first."); return; }
     const project = Store.get();
-    const ids = new Set(rows.map(r => r.id));
+    const ids = new Set(rows.filter(r => !r.is_ptp).map(r => r.id));
     project.virtual_links = project.virtual_links.filter(vl => !ids.has(vl.id));
     Store.touch({ immediate: true });
     refresh();
@@ -376,6 +419,7 @@ window.VLTable = (function () {
   function refresh() {
     const project = Store.get();
     if (!table || !project) return;
+    document.getElementById("ptp-enabled").checked = !!project.general_settings.ptp_enabled;
     table.setData(project.virtual_links.map(toRow)).then(updateScrollCue);
   }
 

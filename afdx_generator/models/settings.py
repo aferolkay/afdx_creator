@@ -14,6 +14,9 @@ from .clock import ClockSettings
 class GeneralSettings(BaseModel):
     """Network-wide defaults, editable in the UI's settings panel."""
 
+    ptp_enabled: bool = False
+    ptp_master_node_id: str | None = None
+
     end_system_clock: ClockSettings = Field(default_factory=ClockSettings)
     switch_clock: ClockSettings = Field(default_factory=ClockSettings)
 

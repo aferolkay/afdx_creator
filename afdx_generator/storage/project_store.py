@@ -70,6 +70,7 @@ def _existing_ids() -> set[str]:
 
 
 def save_project(project: Project) -> Path:
+    project.sync_ptp_links()
     project.touch()
     path = _project_file(project.id)
     # Write via a temporary file so an interrupted save cannot truncate a good project.

@@ -211,3 +211,20 @@ not cover. See [docs/validation_vs_published.md](docs/validation_vs_published.md
   each other.
 - `phy_overhead_bits` (160) is hard-coded in the AFDX library's C++ with no way to read it at
   generation time. If that constant ever changes, nothing here will notice.
+
+### Optional PTP synchronization
+
+Enable **PTP sync** above the virtual-link table. The creator adds one reserved link per end
+system, with ID `0x1400 + ES index` (the index in the generated `ES[]` vector). Tick **Master**
+beside a PTP link to select the single master. Its link multicasts Sync/DelayResp to every slave;
+each slave's link returns DelayReq to the master. IDs, endpoints, 1 ms BAG, and protocol policing
+values are automatic. Bytes display as `-`; PTP frames come from the protocol module, so these
+links do not create application sources.
+
+Edit **Gap / syncInterval (ms)** to set `ptp.syncInterval` (default 128 ms; must exceed the
+protocol's 5 ms response timeout). The master's interval controls sync rounds. **Offset (us)**
+defaults to zero: the master waits that long before its first Sync, and slaves wait that long
+after receiving Sync before queuing DelayReq. Slave offsets must be below 5000 us so requests
+can reach the master before its response deadline. Generated PTP settings enable clock correction.
+Disabling PTP removes its generated links and preserves ordinary traffic. The nominal traffic
+timeline excludes PTP because its requests and responses depend on protocol events.

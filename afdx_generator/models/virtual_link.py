@@ -22,6 +22,7 @@ ArrivalPattern = Literal["periodic", "uniform"]
 
 
 class VirtualLink(BaseModel):
+    is_ptp: bool = False
     id: str
     # Canonical VL identity. Stored as a string so "0x1" round-trips exactly as the user typed it;
     # `numeric_id` is the value actually written into NED/route tables.

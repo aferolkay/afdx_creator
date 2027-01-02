@@ -51,6 +51,7 @@ class VLPlan:
     partition_id: int
     rho_was_auto: bool
     sigma_was_auto: bool
+    is_ptp: bool = False
     arrival_pattern: str = "periodic"
     # Right-hand sides written for Source_ext. Either fixed values or random expressions the
     # simulator redraws for every frame.
@@ -82,10 +83,22 @@ class RenderContext:
 def assemble(project: Project, profile: LibraryProfile = DEFAULT_PROFILE) -> RenderContext:
     from .wiring import build_wiring  # local import: wiring imports nothing from here
 
+    project.sync_ptp_links()
     graph = Graph.build(project.nodes, project.edges)
 
     problems = validate_topology(graph)
     problems += validate_virtual_links(graph, project.virtual_links)
+    if project.general_settings.ptp_enabled:
+        ptp_links = [vl for vl in project.virtual_links if vl.is_ptp]
+        if len(graph.end_systems()) < 2:
+            problems.append("PTP requires at least two end systems.")
+        if len(graph.end_systems()) > 374:
+            problems.append("PTP aggregated DelayResp supports at most 374 end systems.")
+        for vl in ptp_links:
+            if vl.effective_period_s <= .005:
+                problems.append("PTP syncInterval must exceed the 5 ms response timeout.")
+            if vl.source_node_id != project.general_settings.ptp_master_node_id and vl.offset_s >= .005:
+                problems.append("PTP slave offset must be below the 5 ms response timeout.")
     if problems:
         raise GenerationError(problems)
 
@@ -110,7 +123,8 @@ def assemble(project: Project, profile: LibraryProfile = DEFAULT_PROFILE) -> Ren
     # Defined here, once, so the .ned instantiation and the .ini parameters cannot disagree.
     by_source: dict[str, list] = {}
     for vl in project.virtual_links:
-        by_source.setdefault(vl.source_node_id, []).append(vl)
+        if not vl.is_ptp:
+            by_source.setdefault(vl.source_node_id, []).append(vl)
     for vls in by_source.values():
         vls.sort(key=lambda v: v.numeric_id)
 
@@ -126,7 +140,7 @@ def assemble(project: Project, profile: LibraryProfile = DEFAULT_PROFILE) -> Ren
     warnings: list[str] = []
     vl_plans: list[VLPlan] = []
     for vl in project.virtual_links:
-        header = settings.frame_header_length_bytes
+        header = 0 if vl.is_ptp else settings.frame_header_length_bytes
         margin = vl.sigma_margin_factor_override or settings.sigma_margin_factor
         # Sized from the LARGEST frame the link can emit. The policer checks each frame as it
         # arrives, so a bucket sized for a typical frame silently discards the big ones.
@@ -216,6 +230,9 @@ def assemble(project: Project, profile: LibraryProfile = DEFAULT_PROFILE) -> Ren
             packet_length_expression = str(vl.frame_bytes)
             frame_size_description = f"{vl.frame_bytes} byte payload"
 
+        if vl.is_ptp:
+            arrival_description = f"PTP syncInterval {arrival_expression} (master controls rounds)"
+            frame_size_description = "protocol-defined frame size (payload bytes not applicable)"
         source_node = graph.node(vl.source_node_id)
         vl_plans.append(
             VLPlan(
@@ -228,7 +245,8 @@ def assemble(project: Project, profile: LibraryProfile = DEFAULT_PROFILE) -> Ren
                     f"[{wiring.end_system_index[vl.source_node_id]}]"
                 ),
                 source_label=source_node.label or source_node.id,
-                stream_index=stream_index[vl.id],
+                stream_index=stream_index.get(vl.id, -1),
+                is_ptp=vl.is_ptp,
                 destination_labels=[
                     (graph.node(d).label or d) for d in vl.destination_node_ids
                 ],
@@ -244,8 +262,8 @@ def assemble(project: Project, profile: LibraryProfile = DEFAULT_PROFILE) -> Ren
                 sigma_bits=sigma,
                 lmax_bits=auto.lmax_bits,
                 partition_id=vl.partition_id if vl.partition_id is not None else vl.numeric_id,
-                rho_was_auto=vl.rho_bps is None,
-                sigma_was_auto=vl.sigma_bits is None,
+                rho_was_auto=vl.is_ptp or vl.rho_bps is None,
+                sigma_was_auto=vl.is_ptp or vl.sigma_bits is None,
                 paths=resolved[vl.route_table_key],
             )
         )
